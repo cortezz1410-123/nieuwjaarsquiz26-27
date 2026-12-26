@@ -17,7 +17,7 @@ const DEFAULT_BROKERS = [
   {id: 'eclipse', name: 'Eclipse', url: 'wss://mqtt.eclipseprojects.io:443/mqtt'},
 ];
 let BROKERS = DEFAULT_BROKERS;
-try { const t = JSON.parse(localStorage.getItem('nj-test-brokers') || 'null'); if (Array.isArray(t) && t.length) BROKERS = t; } catch (e) {}
+try { const t = JSON.parse(localStorage.getItem('nk-test-brokers') || 'null'); if (Array.isArray(t) && t.length) BROKERS = t; } catch (e) {}
 
 window.kqNow = window.kqNow || (() => Date.now());
 const te = new TextEncoder(), td = new TextDecoder();
@@ -215,12 +215,12 @@ function editBook(cur, d, base, stamp) {
 function createStore(o) {
   const cache = new Map(), listeners = new Set(), conns = [];
   let ready = false, saveT = null, offset = 0, netT = null, firstSync = 0, readyT = null;
-  const samples = [], acked = new Map(), clockKey = 'nj-clock';
+  const samples = [], acked = new Map(), clockKey = 'nk-clock';
   { const c = Number(ls.get(clockKey)); if (!o.host && isFinite(c)) offset = c; }
   const kOf = e => e.v + '|' + e.w;
   const owns = p => o.host || p === 'teams/' + o.uid || p === 'answers/' + o.uid;
   /* The jury keeps everything on the device, a phone only its own team and answers (so a reload loses nothing). */
-  const dataKey = o.host ? 'nj-data-' + o.code : 'nj-mine-' + o.code + '-' + o.uid;
+  const dataKey = o.host ? 'nk-data-' + o.code : 'nk-mine-' + o.code + '-' + o.uid;
   try {
     const j = JSON.parse(ls.get(dataKey) || '{}');
     for (const [p, e] of Object.entries(j)) if (owns(p) && e && typeof e.v === 'number' && typeof e.w === 'string') cache.set(p, e);
@@ -561,10 +561,10 @@ const DEMO = {v: 1, title: 'Oefenquiz', rounds: [
   {id: 'dt', n: 6, title: 'Schiftingsvraag', emoji: '🏆', kind: 'tie', format: 'Finale', desc: 'Eén getal. Wie het dichtst zit, wint bij gelijke stand.', joker: false, questions: [
     {id: 'dtq', q: 'Hoeveel dagen tellen december, januari en februari samen (geen schrikkeljaar)?', num: 90, show: '90 dagen'}]}]};
 const KEYBLOB = window.KQ_KEY || null;
-const quizKey = KEYBLOB ? 'nj-quiz-' + KEYBLOB.id : 'nj-quiz';
+const quizKey = KEYBLOB ? 'nk-quiz-' + KEYBLOB.id : 'nk-quiz';
 const normPin = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const pageBase = () => location.href.split('#')[0].split('?')[0];
-const uidKey = 'nj-uid' + (SLOT ? '-' + SLOT : '');
+const uidKey = 'nk-uid' + (SLOT ? '-' + SLOT : '');
 let room = null, store = null;
 
 function cachedQuiz() { try { return JSON.parse(ls.get(quizKey) || 'null'); } catch (e) { return null; } }
@@ -655,8 +655,8 @@ function showMissing() {
 addEventListener('kq-room', () => { if (store && store.isMissing()) showMissing(); else hideGate(); });
 
 async function diag() {
-  let code = cleanCode(ls.get('nj-diag-code')), uid = ls.get('nj-diag-uid');
-  if (!validCode(code) || !uid) { code = newCode(); uid = 'u' + hex(rand(8)); ls.set('nj-diag-code', code); ls.set('nj-diag-uid', uid); }
+  let code = cleanCode(ls.get('nk-diag-code')), uid = ls.get('nk-diag-uid');
+  if (!validCode(code) || !uid) { code = newCode(); uid = 'u' + hex(rand(8)); ls.set('nk-diag-code', code); ls.set('nk-diag-uid', uid); }
   const prefix = 'nj27/' + hex(await sha256('nieuwjaarsquiz-onderwerp|diag-' + code)).slice(0, 24);
   const key = await crypto.subtle.importKey('raw', await sha256('nieuwjaarsquiz-sleutel|diag-' + code), 'AES-GCM', false, ['encrypt', 'decrypt']);
   const st = createStore({code: 'diag', prefix, key, uid, host: false, quiz: null});
@@ -692,29 +692,29 @@ async function setup() {
   roleHost = host;
   let code;
   if (host && DEMO_MODE) {
-    code = validCode(urlCode) ? urlCode : cleanCode(ls.get('nj-host-code-oefen'));
+    code = validCode(urlCode) ? urlCode : cleanCode(ls.get('nk-host-code-oefen'));
     if (!validCode(code)) code = newCode();
-    ls.set('nj-host-code-oefen', code);
+    ls.set('nk-host-code-oefen', code);
     document.documentElement.classList.add('kq-demo');
   } else if (host) {
-    if (validCode(urlCode)) ls.set('nj-host-code', urlCode);
-    code = cleanCode(ls.get('nj-host-code'));
+    if (validCode(urlCode)) ls.set('nk-host-code', urlCode);
+    code = cleanCode(ls.get('nk-host-code'));
     if (!quiz || !validCode(code)) {
       const r = await askPin(h === 'tv', !validCode(code), validCode(code) ? fmtCode(code) : '');
       quiz = r.quiz; ls.set(quizKey, JSON.stringify(quiz));
       if (r.code) code = r.code;
       if (!validCode(code)) code = newCode();
-      ls.set('nj-host-code', code);
+      ls.set('nk-host-code', code);
     }
   } else {
-    const saved = cleanCode(ls.get('nj-team-code'));
+    const saved = cleanCode(ls.get('nk-team-code'));
     if (validCode(urlCode)) code = urlCode;
     else {
       /* Without a code in the link: always ask, a phone may still remember yesterday's or the practice quiz. */
       code = await askCode(urlCode ? 'Die code in de link klopt niet. Typ hem hieronder.' : '', validCode(saved) ? saved : '');
       history.replaceState(null, '', pageBase() + '?c=' + code);
     }
-    ls.set('nj-team-code', code);
+    ls.set('nk-team-code', code);
   }
   hideGate();
   const {prefix, key} = await roomKeys(code);
@@ -727,8 +727,8 @@ async function setup() {
   };
 }
 function onNext(next) {
-  if (!room.host) { ls.set('nj-team-code', next); location.replace(pageBase() + '?c=' + next); return; }
-  ls.set(DEMO_MODE ? 'nj-host-code-oefen' : 'nj-host-code', next);
+  if (!room.host) { ls.set('nk-team-code', next); location.replace(pageBase() + '?c=' + next); return; }
+  ls.set(DEMO_MODE ? 'nk-host-code-oefen' : 'nk-host-code', next);
   history.replaceState(null, '', pageBase() + (DEMO_MODE ? '?oefen' : '') + '#' + hashNow());
   location.reload();
 }
@@ -763,7 +763,7 @@ window.kqTeamCode = uid => { let h = 2166136261; for (const ch of room.code + '|
 window.kqTakeover = function (code) {
   const uid = store.teamIds().find(id => /^u[0-9a-f]{16}$/.test(id) && window.kqTeamCode(id) === String(code).replace(/\D/g, ''));
   if (!uid) return false;
-  ls.set('nj-mine-' + room.code + '-' + uid, JSON.stringify({['teams/' + uid]: store.entry('teams/' + uid)}));
+  ls.set('nk-mine-' + room.code + '-' + uid, JSON.stringify({['teams/' + uid]: store.entry('teams/' + uid)}));
   ls.set(uidKey, uid);
   location.reload();
   return true;
@@ -816,7 +816,7 @@ document.addEventListener('click', async e => {
       const next = newCode();
       moving = true; b.disabled = true; b.textContent = 'Even geduld…';
       await store.moveTo(next);
-      ls.set(DEMO_MODE ? 'nj-host-code-oefen' : 'nj-host-code', next);
+      ls.set(DEMO_MODE ? 'nk-host-code-oefen' : 'nk-host-code', next);
       history.replaceState(null, '', pageBase() + (DEMO_MODE ? '?oefen' : '') + '#jury');
       location.reload();
     }

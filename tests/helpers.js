@@ -65,7 +65,7 @@ async function world(brokers = [{}]) {
     async device(init) {
       const c = await (await browser()).newContext(); ctxs.push(c);
       await c.route(/googleapis/, r => r.abort());
-      await c.addInitScript(l => localStorage.setItem('nj-test-brokers', l), list);
+      await c.addInitScript(l => localStorage.setItem('nk-test-brokers', l), list);
       if (init) await c.addInitScript(init);
       return c;
     },

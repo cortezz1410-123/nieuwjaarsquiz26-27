@@ -11,8 +11,8 @@ const S = {noDb:false, readOnly:false, slow:false, err:null, writeErr:null,
 let db = null, user = null, me = null, owner = false, mode = 'team', connected = false;
 let drafts = {}, juryTab = 'nu', modal = null, teamEdit = false, showAllRev = false, autoT = null, bookT = null, slowT = null;
 let busy = false, firedKey = '', timerPref = 45, autoPref = true;
-try { const v = localStorage.getItem('nj-timer'); if (v != null && !isNaN(Number(v))) timerPref = Number(v); } catch (e) {}
-try { autoPref = localStorage.getItem('nj-auto') !== '0'; } catch (e) {}
+try { const v = localStorage.getItem('nk-timer'); if (v != null && !isNaN(Number(v))) timerPref = Number(v); } catch (e) {}
+try { autoPref = localStorage.getItem('nk-auto') !== '0'; } catch (e) {}
 const TIMERS = [0, 20, 30, 45, 60];
 const ART = window.kqArt; /* the drawings, from thema.js */
 
@@ -709,7 +709,7 @@ async function joinTeam() {
   if (!em || (emojiTaken(em, me) && !emojiTaken(freeEmoji(), me))) em = freeEmoji();
   const t = {name, emoji: em, joinedAt: S.teams[me]?.joinedAt || Date.now(), joker: S.teams[me]?.joker ?? null};
   S.teams = Object.assign({}, S.teams, {[me]: t}); teamEdit = false; S.joinMsg = null; sched();
-  try { localStorage.setItem('nj-team-last', name); } catch (e) {}
+  try { localStorage.setItem('nk-team-last', name); } catch (e) {}
   try {
     await write('teams/' + me, ref => ref.set(t));
     if (!S.myExists) await write('answers/' + me, ref => ref.set(Object.assign({joined: Date.now()}, S.my)));
@@ -860,7 +860,7 @@ function boardTag(rows, i) {
 const snd = {
   on: false, ctx: null,
   init() { try { this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) { this.ctx = null; } },
-  toggle() { if (this.on && this.ctx?.state !== 'running') { this.init(); setTimeout(() => { sched(); window.kqPing?.(); }, 300); return; } this.on = !this.on; setTimeout(() => window.kqPing?.(), 300); try { localStorage.setItem('nj-snd', this.on ? '1' : '0'); } catch (e) {} if (this.on) { this.init(); this.ding(); } },
+  toggle() { if (this.on && this.ctx?.state !== 'running') { this.init(); setTimeout(() => { sched(); window.kqPing?.(); }, 300); return; } this.on = !this.on; setTimeout(() => window.kqPing?.(), 300); try { localStorage.setItem('nk-snd', this.on ? '1' : '0'); } catch (e) {} if (this.on) { this.init(); this.ding(); } },
   tone(f, t0, dur, type = 'sine', vol = 0.2, f2) {
     const c = this.ctx; if (!c || !this.on || c.state !== 'running') return;
     try {
@@ -883,7 +883,7 @@ const snd = {
   klokken() { for (let i = 0; i < 6; i++) for (const [f, v] of [[523, .2], [1047, .1], [1318, .07], [1568, .04]]) this.tone(f, 0.5 + i * 1.1, 2.2, 'sine', v); setTimeout(() => this.fanfare(), 1100); },
   fanfare() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, i * 0.15, i === 3 ? 1.1 : 0.22, 'triangle', 0.2)); },
 };
-try { snd.on = localStorage.getItem('nj-snd') !== '0'; } catch (e) {}
+try { snd.on = localStorage.getItem('nk-snd') !== '0'; } catch (e) {}
 document.addEventListener('pointerdown', e => { if (owner && snd.on && !e.target.closest?.('[data-act=snd]')) { snd.init(); if (mode === 'tv') setTimeout(() => { sched(); window.kqPing?.(); }, 300); } });
 let fxPrev = null, tickL = null, boardWas = null;
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1133,7 +1133,7 @@ function teamView() {
   return [modeBar('team-test') + band + `<div class="wrap">${errLine()}${body}</div>`, key + '|' + !!s.board + '|' + !!s.awards + '|' + !!s.pause + '|' + !!s.sol + '|' + (s.alle?.i ?? '')];
 }
 function joinView(t) {
-  if (drafts.name == null && !t && !owner) try { drafts.name = localStorage.getItem('nj-team-last') || ''; } catch (e) {}
+  if (drafts.name == null && !t && !owner) try { drafts.name = localStorage.getItem('nk-team-last') || ''; } catch (e) {}
   const name = drafts.name ?? t?.name ?? '';
   const em = drafts.emoji ?? t?.emoji ?? freeEmoji();
   return `<div class="wrap${t ? '' : ' strooi'}">${t ? '' : '<h1 class="title"><span>De Grote Vrienden</span> <span>Nieuwjaarsquiz</span></h1>'}<div class="card"><h2>${t ? 'Teamnaam wijzigen' : 'Doe mee!'}</h2>
@@ -1742,7 +1742,7 @@ app.addEventListener('click', e => {
     case 'edit-no': teamEdit = false; S.joinMsg = null; sched(); break;
     case 'mc': if (st().open && !timeUp(st())) teamAnswer(st().qid, Number(v)); break;
     case 'tf': if (st().open && !timeUp(st())) teamAnswer(st().qid, v === '1'); break;
-    case 'tpref': timerPref = Number(v); try { localStorage.setItem('nj-timer', v); } catch (e) {}
+    case 'tpref': timerPref = Number(v); try { localStorage.setItem('nk-timer', v); } catch (e) {}
       if (mode === 'jury' && juryReady() && !busy && st().open && st().phase === 'question') putState(Object.assign({}, st(), {timer: newTimer(timerPref)}));
       sched(); break;
     case 'joker': setJoker(v || null); break;
@@ -1815,7 +1815,7 @@ app.addEventListener('input', e => {
 app.addEventListener('change', e => {
   const el = e.target;
   if (el.dataset.pref === 'auto') {
-    autoPref = el.checked; try { localStorage.setItem('nj-auto', autoPref ? '1' : '0'); } catch (x) {}
+    autoPref = el.checked; try { localStorage.setItem('nk-auto', autoPref ? '1' : '0'); } catch (x) {}
     if (owner && !busy && st().open) putState(Object.assign({}, st(), {auto: autoPref}));
   }
   if (el.dataset.paper && owner) {

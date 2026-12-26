@@ -67,7 +67,7 @@ describe('quiz in de browser', {concurrency: 8}, () => {
   });
 
   test('tv sluit de vraag als het jurytoestel slaapt', [{}], async w => {
-    const h = await w.jury(); await h.p.evaluate(() => localStorage.setItem('nj-timer', '2')); await h.p.reload(); await h.p.waitForSelector('[data-act=start]');
+    const h = await w.jury(); await h.p.evaluate(() => localStorage.setItem('nk-timer', '2')); await h.p.reload(); await h.p.waitForSelector('[data-act=start]');
     const t = await w.team(h.code, 'R'), c2 = await w.device(), tv = await w.open(c2, `?oefen&c=${h.code}#tv`); await tv.waitForSelector('text=R'); await sleep(3000);
     await start(h.p, 'd1'); await mc(t.p, 1); await sleep(300); await h.p.close();
     await tv.waitForSelector('text=Antwoorden gesloten', {timeout: 12000}); await sleep(3600);
@@ -75,7 +75,7 @@ describe('quiz in de browser', {concurrency: 8}, () => {
     assert.equal(await totals(h2), '1');
   });
   test('timer sluit ook als het jurytoestel het tv-scherm toont', [{}], async w => {
-    const h = await w.jury(); await h.p.evaluate(() => localStorage.setItem('nj-timer', '2')); await h.p.reload(); await h.p.waitForSelector('[data-act=start]');
+    const h = await w.jury(); await h.p.evaluate(() => localStorage.setItem('nk-timer', '2')); await h.p.reload(); await h.p.waitForSelector('[data-act=start]');
     const t = await w.team(h.code, 'R'); await start(h.p, 'd1'); await mc(t.p, 1); await h.p.evaluate(() => { location.hash = 'tv'; });
     await h.p.waitForSelector('text=Antwoorden gesloten', {timeout: 10000});
   });
@@ -104,7 +104,7 @@ describe('quiz in de browser', {concurrency: 8}, () => {
     const base = crypto.pbkdf2Sync(h.code, 'nieuwjaarsquiz-1', 250000, 32, 'sha256').toString('hex');
     const prefix = 'nj27/' + sha('onderwerp|' + base).toString('hex').slice(0, 24), key = sha('sleutel|' + base);
     assert.ok([...w.brokers[0].kept.keys()].every(k => k.startsWith(prefix)));
-    const uid = await t.p.evaluate(() => localStorage.getItem('nj-uid'));
+    const uid = await t.p.evaluate(() => localStorage.getItem('nk-uid'));
     const fake = (p, d, tail = '') => { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, iv); const x = c.update(JSON.stringify({p, d, v: Date.now() + 1e6, w: 'zzz', s: Date.now()}) + tail); c.final(); w.brokers[0].inject(prefix + '/' + p, Buffer.concat([iv, x, c.getAuthTag()])); };
     const book = {q: {}, act: {d4: {g1: {[uid]: 999}}}, jokers: {}, jsnap: {}, board: [{id: uid, total: '<img src=x onerror=boom()>', per: {}}], famPrompts: [{id: 'f1', q: 'x'}]};
     fake('game/book', book); fake('game/book', book, '\n' + 'ab'.repeat(32)); fake('game/state', {phase: 'end', rv: 9}); await sleep(1500);
@@ -127,7 +127,7 @@ describe('quiz in de browser', {concurrency: 8}, () => {
     const h = await w.jury(), t = await w.team(h.code, 'R', `{const n=Date.now.bind(Date);Date.now=()=>n()+(${skew});}`); await sleep(400); await start(h.p, 'd1'); await sleep(500);
     for (let i = 0; i < 2; i++) {
       const s = parseInt(await t.p.textContent('[data-timer]')); assert.ok(s > 30 && s <= 46, 'nog ' + s + ' s');
-      if (!i) { await t.p.evaluate(() => localStorage.removeItem('nj-clock')); await t.p.reload(); await sleep(3000); }
+      if (!i) { await t.p.evaluate(() => localStorage.removeItem('nk-clock')); await t.p.reload(); await sleep(3000); }
     }
     await mc(t.p, 1); await t.p.waitForSelector('text=✓ Opgeslagen: B');
   });

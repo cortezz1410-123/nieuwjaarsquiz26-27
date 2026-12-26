@@ -43,7 +43,7 @@ De quiz draait gratis op GitHub Pages. Eén keer instellen volstaat:
 2. Kies bij **Source** voor **Deploy from a branch**.
 3. Kies de branch **main** en de map **/ (root)** en klik op **Save**.
 
-Na een minuut of twee staat de quiz op `https://<jouw naam>.github.io/nieuwjaarsquiz/`.
+Na een minuut of twee staat de quiz op `https://<jouw naam>.github.io/nieuwjaarsquiz26-27/`.
 
 ## Vragen wijzigen
 
