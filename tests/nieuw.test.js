@@ -47,7 +47,7 @@ describe('nieuwe onderdelen', {concurrency: 5}, () => {
     assert.match(await p.getAttribute('a[href*="youtube"]', 'href'), /search_query=Geheim%20lied$/);
   });
 
-  test('na de vriendenronde komt wie wat schreef, vraag per vraag', async w => {
+  test('na de familieronde komt wie wat schreef, vraag per vraag', async w => {
     const h = await w.jury(), p = h.p, a = await w.team(h.code, 'Ada'), b = await w.team(h.code, 'Bo'), tv = await w.open(h.c, '?oefen#tv');
     for (const [t, x, y] of [[a, 'sokken', 'kaas'], [b, 'een zeef', '']]) { await t.p.fill('#fam-f1', x); if (y) await t.p.fill('#fam-f2', y); await t.p.click('[data-form=fam] button'); }
     await sleep(500); await start(p, 'd5'); assert.doesNotMatch(await text(tv), /Ada schreef|Bo schreef/);

@@ -556,8 +556,8 @@ const DEMO = {v: 1, title: 'Oefenquiz', rounds: [
   {id: 'd4', n: 4, title: 'Doe-ronde', emoji: '⏱️', theme: 'disco', kind: 'act', format: 'Doe-ronde', desc: 'Eén speler per team, 60 seconden.', joker: false,
     items: [{id: 'g1', label: 'Koekje op je hoofd', max: 3}],
     stages: [{id: 'g1', type: 'game', label: 'Spel 1', e: '🍪', title: 'Koekje op je hoofd', desc: 'Leg een koekje op je voorhoofd en krijg het in je mond, zonder handen.', need: 'Koekjes'}]},
-  {id: 'd5', n: 5, title: 'Vriendenronde', emoji: '🙌', kind: 'fam', format: 'Wie schreef dit?', desc: 'Welk team schreef dit antwoord? Juist geraden: 1 punt. Raadt niemand jullie antwoord, dan krijgen jullie 2 bonuspunten.', points: 1, joker: false, uur: 2, questions: [],
-    prompts: [{id: 'f1', q: 'Wat was ons beste weekend tot nu toe?'}, {id: 'f2', q: 'Welk liedje past het best bij onze weekends?'}]},
+  {id: 'd5', n: 5, title: 'Familieronde', emoji: '🙌', kind: 'fam', format: 'Wie schreef dit?', desc: 'Welk team schreef dit antwoord? Juist geraden: 1 punt. Raadt niemand jullie antwoord, dan krijgen jullie 2 bonuspunten.', points: 1, joker: false, uur: 2, questions: [],
+    prompts: [{id: 'f1', q: 'Wat is onze mooiste familieherinnering?'}, {id: 'f2', q: 'Welk liedje past het best bij onze familie?'}]},
   {id: 'dt', n: 6, title: 'Schiftingsvraag', emoji: '🏆', kind: 'tie', format: 'Finale', desc: 'Eén getal. Wie het dichtst zit, wint bij gelijke stand.', joker: false, questions: [
     {id: 'dtq', q: 'Hoeveel dagen tellen december, januari en februari samen (geen schrikkeljaar)?', num: 90, show: '90 dagen'}]}]};
 const KEYBLOB = window.KQ_KEY || null;
@@ -582,7 +582,7 @@ function gateEl() {
   return g;
 }
 function hideGate() { const g = document.getElementById('kqgate'); if (g) g.remove(); }
-const card = (title, sub, form) => `<div class="wrap strooi"><h1 class="title"><span>De Grote Vrienden</span> <span>Nieuwjaarsquiz</span></h1><div class="card"><h2>${title}</h2><p class="muted" style="margin-top:8px">${sub}</p>${form}</div></div>`;
+const card = (title, sub, form) => `<div class="wrap strooi"><h1 class="title"><span>De Grote Familie</span> <span>Nieuwjaarsquiz</span></h1><div class="card"><h2>${title}</h2><p class="muted" style="margin-top:8px">${sub}</p>${form}</div></div>`;
 
 function askPin(isTv, needCode, codeHint) {
   return new Promise(resolve => {
@@ -810,7 +810,7 @@ document.addEventListener('click', async e => {
     window.dispatchEvent(new Event('kq-net'));
     setTimeout(() => window.dispatchEvent(new Event('kq-net')), 2600);
   } else if (a === 'share') {
-    try { await navigator.share({title: 'De Grote Vrienden Nieuwjaarsquiz', text: 'Doe mee met de nieuwjaarsquiz! Quizcode ' + fmtCode(room.code), url: teamLink()}); } catch (err) {}
+    try { await navigator.share({title: 'De Grote Familie Nieuwjaarsquiz', text: 'Doe mee met de nieuwjaarsquiz! Quizcode ' + fmtCode(room.code), url: teamLink()}); } catch (err) {}
   } else if (a === 'newcode') {
     if (confirm('Een nieuwe quiz starten met een nieuwe code? Toestellen die nu open staan, gaan vanzelf mee; teams melden zich dan opnieuw aan. De huidige quiz blijft bewaard op dit toestel.')) {
       const next = newCode();

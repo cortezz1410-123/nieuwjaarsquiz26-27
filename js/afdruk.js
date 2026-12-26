@@ -58,6 +58,6 @@ function scoreSheet(quiz, teams) {
   const rs = quiz.rounds.filter(r => r.kind !== 'tie');
   return `<div class="blad"><h2>Scoreblad</h2><p class="r">Zet een ster bij de ronde waarin een team zijn joker inzet: die punten tellen dubbel.</p><table><thead><tr><th>Team</th>${rs.map(r => `<th>${esc(r.n)}${r.joker ? '<br><small>joker</small>' : ''}</th>`).join('')}<th>Totaal</th></tr></thead><tbody>${times(Math.max(6, teams), () => `<tr><td></td>${rs.map(() => '<td></td>').join('')}<td></td></tr>`)}</tbody></table><ul class="leg">${rs.map(r => `<li>${esc(r.n)}. ${esc(r.title)}</li>`).join('')}</ul></div>`;
 }
-window.kqDruk = (quiz, teams) => `<div class="blad"><h1>De Grote Vrienden Nieuwjaarsquiz op papier</h1><p class="r"><b>Alleen voor de quizmaster: hier staan de antwoorden in.</b> Valt het internet uit, dan speel je hiermee verder. Achteraan zitten de woordkaartjes, een antwoordblad en een vriendenblad per team en het scoreblad.</p>${quiz.rounds.map(juryRound).join('')}</div>`
+window.kqDruk = (quiz, teams) => `<div class="blad"><h1>De Grote Familie Nieuwjaarsquiz op papier</h1><p class="r"><b>Alleen voor de quizmaster: hier staan de antwoorden in.</b> Valt het internet uit, dan speel je hiermee verder. Achteraan zitten de woordkaartjes, een antwoordblad en een familieblad per team en het scoreblad.</p>${quiz.rounds.map(juryRound).join('')}</div>`
   + cards(quiz) + times(teams, () => famSheet(quiz)) + times(teams, () => teamSheet(quiz)) + scoreSheet(quiz, teams);
 })();

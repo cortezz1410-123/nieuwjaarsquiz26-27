@@ -592,7 +592,7 @@ function computeAwards(b) {
   const acts = rs.filter(r => r.kind === 'act');
   if (acts.length) add('🤸', 'Doe-kampioen', 'Meeste punten in de doe-rondes', best(of(id => acts.reduce((n, r) => n + (per(id)[r.id] || 0), 0))), m => `${m} punten`);
   const fr = rs.find(r => r.sub === 'fam');
-  if (fr) add('🤫', 'Beste pokerface', 'Niemand raadde hun antwoord in de vriendenronde', best(of(id => (fr.questions || []).filter(q => q.ownerIds?.includes(id) && famFooled(q, b)).length * 2)), m => `+${m} bonuspunten`);
+  if (fr) add('🤫', 'Beste pokerface', 'Niemand raadde hun antwoord in de familieronde', best(of(id => (fr.questions || []).filter(q => q.ownerIds?.includes(id) && famFooled(q, b)).length * 2)), m => `+${m} bonuspunten`);
   add('🃏', 'Jokerkoning', 'Haalde het meeste uit de joker', best(of(id => { const jr = rs.find(r => (b.jokers?.[r.id] || []).includes(id)); return jr ? (per(id)[jr.id] || 0) / 2 : 0; })), m => `+${m} extra punten`);
   const know = rs.filter(r => ['mc', 'tf', 'open'].includes(r.kind) && r.sub !== 'fam');
   add('⚡', 'Snelste vingers', 'Snelst met een juist antwoord', best(of(id => {
@@ -1028,7 +1028,7 @@ async function makePhoto() {
     for (let i = 0; i < 420; i++) { const x = (i * 397.3) % W, y = Math.pow(((i * 211.7) % 1000) / 1000, 3) * 620, z = 3 + i % 6; if (y > 58 && y < 262 && x > 60 && x < W - 60) continue; g.save(); g.translate(x, y); g.rotate(i); g.fillStyle = ['#F6DFA6', '#D9AC55', '#B9832F', '#EDB6A4'][i % 4]; g.fillRect(-z / 2, -z / 3, z, z / 1.5); g.restore(); }
     g.textAlign = 'center'; g.textBaseline = 'middle';
     const d = new Date(nowT()), year = d.getFullYear() + (d.getMonth() > 8 ? 1 : 0);
-    g.fillStyle = '#F6DDA4'; g.font = '700 38px Jost, sans-serif'; g.fillText('De Grote Vrienden Nieuwjaarsquiz ' + year, W / 2, 92);
+    g.fillStyle = '#F6DDA4'; g.font = '700 38px Jost, sans-serif'; g.fillText('De Grote Familie Nieuwjaarsquiz ' + year, W / 2, 92);
     const w = rows.filter((x, i) => rankOf(rows, i) === 1).map(x => tName(x.id)), win = `${listNames(w)} ${w.length > 1 ? 'winnen samen' : 'wint'}!`;
     g.fillStyle = '#FFF8E7'; fit(win, W - 140, 92, '400 #px Limelight, serif'); g.fillText(cut(win, W - 120), W / 2, 196);
     const show = rows.slice(0, 8), h = Math.min(156, Math.floor(740 / show.length) - 16);
@@ -1136,7 +1136,7 @@ function joinView(t) {
   if (drafts.name == null && !t && !owner) try { drafts.name = localStorage.getItem('nk-team-last') || ''; } catch (e) {}
   const name = drafts.name ?? t?.name ?? '';
   const em = drafts.emoji ?? t?.emoji ?? freeEmoji();
-  return `<div class="wrap${t ? '' : ' strooi'}">${t ? '' : '<h1 class="title"><span>De Grote Vrienden</span> <span>Nieuwjaarsquiz</span></h1>'}<div class="card"><h2>${t ? 'Teamnaam wijzigen' : 'Doe mee!'}</h2>
+  return `<div class="wrap${t ? '' : ' strooi'}">${t ? '' : '<h1 class="title"><span>De Grote Familie</span> <span>Nieuwjaarsquiz</span></h1>'}<div class="card"><h2>${t ? 'Teamnaam wijzigen' : 'Doe mee!'}</h2>
   <p class="muted" style="margin-top:8px">Eén gsm per team. Kies een naam en een feesticoon.</p>
   <form class="stack" data-form="join" style="margin-top:16px">
     <label for="tname" style="font-weight:800">Teamnaam</label>
@@ -1166,9 +1166,9 @@ function famCard(top) {
   const saved = S.my?.fam || {}, n = P.filter(p => cleanFam(saved[p.id])).length;
   const fid = S.book?.famRound;
   if (fid && Object.keys(S.book?.q || {}).some(k => k.startsWith(fid + 'q'))) return '';
-  if (famLocked()) return n ? `<div class="card"><p class="eyebrow">Vriendenronde</p><h3 style="margin-top:6px">✓ Jullie antwoorden zijn binnen (${n}/${P.length})</h3><p class="muted" style="margin-top:6px">Ze komen straks terug in de quiz… 🤫</p></div>` : '';
-  if (!top && n === P.length) return `<div class="card"><p class="eyebrow">Vriendenronde</p><h3 style="margin-top:6px">✓ Alle vriendenvragen ingevuld</h3><button class="btn ghost small" data-act="famedit" style="margin-top:10px">Antwoorden bekijken of wijzigen</button></div>`;
-  return `<div class="card famcard" data-k="famcard"><p class="eyebrow">Vriendenronde · vul alvast in</p><h3 style="margin-top:6px">Over onze vriendengroep ${n === P.length ? '✓' : `(${n}/${P.length})`}</h3><p class="muted" style="margin-top:6px">Later raden de andere teams welk team wat schreef. Raadt niemand jullie antwoord, dan krijgen jullie bonuspunten. Maak het grappig, maar verraad jezelf niet! 🤫</p>
+  if (famLocked()) return n ? `<div class="card"><p class="eyebrow">Familieronde</p><h3 style="margin-top:6px">✓ Jullie antwoorden zijn binnen (${n}/${P.length})</h3><p class="muted" style="margin-top:6px">Ze komen straks terug in de quiz… 🤫</p></div>` : '';
+  if (!top && n === P.length) return `<div class="card"><p class="eyebrow">Familieronde</p><h3 style="margin-top:6px">✓ Alle familievragen ingevuld</h3><button class="btn ghost small" data-act="famedit" style="margin-top:10px">Antwoorden bekijken of wijzigen</button></div>`;
+  return `<div class="card famcard" data-k="famcard"><p class="eyebrow">Familieronde · vul alvast in</p><h3 style="margin-top:6px">Over onze familie ${n === P.length ? '✓' : `(${n}/${P.length})`}</h3><p class="muted" style="margin-top:6px">Later raden de andere teams welk team wat schreef. Raadt niemand jullie antwoord, dan krijgen jullie bonuspunten. Maak het grappig, maar verraad jezelf niet! 🤫</p>
     <form class="stack" data-form="fam" style="margin-top:12px">${P.map(p => `<label for="fam-${esc(p.id)}" style="font-weight:800">${esc(p.q)}</label><input id="fam-${esc(p.id)}" data-fam="${esc(p.id)}" maxlength="90" autocomplete="off" value="${esc(famDraft[p.id] ?? saved[p.id] ?? '')}" placeholder="Typ hier">`).join('')}
     <button class="btn wide" type="submit" style="margin-top:8px">Bewaren</button><p class="status" data-live="famstatus">${famStatus()}</p></form></div>`;
 }
@@ -1402,7 +1402,7 @@ function juryStep() {
   if (s.phase === 'intro' && r.sub === 'fam') {
     const ok = r.questions.length;
     return `<div class="card">${head}<p class="muted" style="margin-top:8px">${esc(r.desc)}</p>${famJuryInfo()}
-      ${ok ? `<p style="margin-top:10px"><b>${ok} ${ok === 1 ? 'vraag' : 'vragen'} klaar.</b> <span class="muted">Teams die nu nog invullen, komen er vanzelf bij tot je de eerste vraag opent.</span></p>` : '<p class="bad" style="margin-top:10px;font-weight:700">Nog geen antwoorden. Vraag de teams om de vriendenvragen op hun gsm in te vullen; de ronde vult zich vanzelf.</p>'}
+      ${ok ? `<p style="margin-top:10px"><b>${ok} ${ok === 1 ? 'vraag' : 'vragen'} klaar.</b> <span class="muted">Teams die nu nog invullen, komen er vanzelf bij tot je de eerste vraag opent.</span></p>` : '<p class="bad" style="margin-top:10px;font-weight:700">Nog geen antwoorden. Vraag de teams om de familievragen op hun gsm in te vullen; de ronde vult zich vanzelf.</p>'}
       <div class="ctrl">${ok ? `<button class="btn" data-act="open" data-v="${r.questions[0].id}">Vraag 1 openen</button>` : roundBtn(nextRoundOf(r.id), 'btn ghost')}${boardToggle()}${PAUSE}</div>${ok ? '' : '<p class="note">Vult niemand iets in? Sla de ronde dan over met de knop hierboven.</p>'}${shortBar()}</div>`;
   }
   if (s.phase === 'intro') {
@@ -1483,7 +1483,7 @@ function famJuryInfo() {
   const phones = teamIds().filter(id => !isPaper(id));
   const n = id => P.filter(p => cleanFam(S.answers[id]?.fam?.[p.id])).length;
   const done = phones.filter(id => n(id) > 0).length;
-  return `<div class="joker" style="margin-top:14px"><h3>🙌 Vriendenronde: ${done} van ${phones.length} teams vulden in</h3><div class="row" style="margin-top:8px">${phones.map(id => `<span class="pill">${esc(S.teams[id].emoji || '🎉')} ${esc(tName(id))}: ${n(id)}/${P.length}</span>`).join('') || '<span class="muted">Nog geen gsm-teams.</span>'}</div></div>`;
+  return `<div class="joker" style="margin-top:14px"><h3>🙌 Familieronde: ${done} van ${phones.length} teams vulden in</h3><div class="row" style="margin-top:8px">${phones.map(id => `<span class="pill">${esc(S.teams[id].emoji || '🎉')} ${esc(tName(id))}: ${n(id)}/${P.length}</span>`).join('') || '<span class="muted">Nog geen gsm-teams.</span>'}</div></div>`;
 }
 function juryRounds() {
   const s = st();
@@ -1500,7 +1500,7 @@ function juryTeams() {
     <div class="card"><h2>Team zonder gsm</h2><p class="muted" style="margin-top:8px">Voor wie geen gsm heeft. Dat team schrijft zijn antwoorden op papier of zegt ze; jij duidt ze aan in het jurypaneel.</p>
       <form class="row" data-form="paper" style="margin-top:12px"><input id="pname" maxlength="30" autocomplete="off" placeholder="Bijvoorbeeld Oma en opa" value="${esc(drafts.pname || '')}" style="flex:1;min-width:180px" aria-label="Naam van het team zonder gsm"><button class="btn small" type="submit">Toevoegen</button></form>
       ${S.paperMsg ? `<p class="bad" style="font-weight:700;margin-top:8px">${esc(S.paperMsg)}</p>` : ''}</div>
-    <div class="card"><h2>${ids.length} ${ids.length === 1 ? 'team' : 'teams'}</h2><div class="alist">${ids.map(id => `<div class="arow"><div>${tLabel(id)}${isPaper(id) ? '<span class="tag">papier</span>' : offTag(id) || (phoneState(id) === 'ok' ? '<span class="tag on">verbonden</span>' : '')}<div class="v">${id === me ? 'jouw testteam · ' : ''}${S.teams[id].joker ? 'joker: ronde ' + esc(roundById(S.teams[id].joker)?.n ?? '?') : 'joker nog niet gebruikt'}${!isPaper(id) && famRaw() ? ` · vriendenvragen ${(famRaw().prompts || []).filter(p => cleanFam(S.answers[id]?.fam?.[p.id])).length}/${famRaw().prompts.length}` : ''}${!isPaper(id) && window.kqTeamCode ? ` · overnamecode <b class="tcode">${esc(window.kqTeamCode(id))}</b>` : ''}</div></div><button class="btn ghost small" data-act="ask-remove" data-v="${esc(id)}">Verwijderen</button></div>`).join('') || '<p class="empty">Nog geen teams aangemeld.</p>'}</div></div>
+    <div class="card"><h2>${ids.length} ${ids.length === 1 ? 'team' : 'teams'}</h2><div class="alist">${ids.map(id => `<div class="arow"><div>${tLabel(id)}${isPaper(id) ? '<span class="tag">papier</span>' : offTag(id) || (phoneState(id) === 'ok' ? '<span class="tag on">verbonden</span>' : '')}<div class="v">${id === me ? 'jouw testteam · ' : ''}${S.teams[id].joker ? 'joker: ronde ' + esc(roundById(S.teams[id].joker)?.n ?? '?') : 'joker nog niet gebruikt'}${!isPaper(id) && famRaw() ? ` · familievragen ${(famRaw().prompts || []).filter(p => cleanFam(S.answers[id]?.fam?.[p.id])).length}/${famRaw().prompts.length}` : ''}${!isPaper(id) && window.kqTeamCode ? ` · overnamecode <b class="tcode">${esc(window.kqTeamCode(id))}</b>` : ''}</div></div><button class="btn ghost small" data-act="ask-remove" data-v="${esc(id)}">Verwijderen</button></div>`).join('') || '<p class="empty">Nog geen teams aangemeld.</p>'}</div></div>
     <div class="card"><h2>Opnieuw beginnen</h2><p class="muted" style="margin-top:8px">Na een proefronde kan je alle antwoorden en punten wissen. De vragen blijven staan.</p>
       <div class="ctrl"><button class="btn ghost" data-act="ask-reset" data-v="0">Antwoorden en punten wissen</button><button class="btn ghost" data-act="ask-reset" data-v="1">Ook alle teams verwijderen</button></div></div>`;
 }
@@ -1605,8 +1605,8 @@ document.fonts?.addEventListener?.('loadingdone', () => { fitTv(true); fitPhone(
 let mouseT = null;
 document.addEventListener('pointermove', () => { document.body.classList.add('mouse'); clearTimeout(mouseT); mouseT = setTimeout(() => document.body.classList.remove('mouse'), 3000); });
 function tvLobby(ids) {
-  const info = `<p class="tvsub">${ids.length ? `${ids.length} ${ids.length === 1 ? 'team doet' : 'teams doen'} mee.` : 'Welk team is er als eerste bij?'}${S.book?.famPrompts?.length ? ' Vul op je gsm ook de vriendenvragen in: die komen later terug!' : ''}</p>`;
-  return `<div class="val" aria-hidden="true"></div><div class="lob"><h1 class="title"><span>De Grote Vrienden</span> <span>Nieuwjaarsquiz</span></h1><p class="jaar" aria-hidden="true">${ART.year}</p>${info}</div>${window.kqTvJoin?.() || ''}${barHTML(ids.map(id => tagHTML(id, 'done')).join(''))}`;
+  const info = `<p class="tvsub">${ids.length ? `${ids.length} ${ids.length === 1 ? 'team doet' : 'teams doen'} mee.` : 'Welk team is er als eerste bij?'}${S.book?.famPrompts?.length ? ' Vul op je gsm ook de familievragen in: die komen later terug!' : ''}</p>`;
+  return `<div class="val" aria-hidden="true"></div><div class="lob"><h1 class="title"><span>De Grote Familie</span> <span>Nieuwjaarsquiz</span></h1><p class="jaar" aria-hidden="true">${ART.year}</p>${info}</div>${window.kqTvJoin?.() || ''}${barHTML(ids.map(id => tagHTML(id, 'done')).join(''))}`;
 }
 function tvIntro(s, pub, ids) {
   const jk = ids.filter(id => S.teams[id].joker === pub.round), act = s.phase === 'activity';

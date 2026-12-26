@@ -1,6 +1,6 @@
-# De Grote Vrienden Nieuwjaarsquiz
+# De Grote Familie Nieuwjaarsquiz
 
-Quiz-app voor een avond met vrienden rond oud en nieuw. Elk team antwoordt op zijn eigen gsm, zonder account.
+Quiz-app voor een avond met de familie rond oud en nieuw. Elk team antwoordt op zijn eigen gsm, zonder account.
 
 - Teams: open de link of scan de QR-code op het tv-scherm.
 - Quizmaster: open de pagina met `#jury` achter de link en typ de pincode.
@@ -21,7 +21,7 @@ De app is een kopie van een kerstquiz, met eigen vragen, foto's, tekeningen en p
 - Kijk in het jurypaneel bij **Alles klaar?** of servers, teams, tv en geluid in orde zijn. Browsers spelen pas geluid na één klik op het tv-scherm.
 - Meerkeuze en waar/niet waar sluiten **vanzelf** drie seconden nadat elk team gekozen heeft. Getypte antwoorden wachten op de timer of de jury. Uitzetten kan onder de timer.
 - De **aftelklok naar middernacht** staat onderaan in het jurypaneel, en het laatste halfuur van het jaar bovenaan. Een open vraag gaat in pauze. Om 0.00 uur knalt de kurk; daarna speel je gewoon verder. Met **Proef** zie je de laatste 20 seconden.
-- Na de vriendenronde toont **Toon wie wat schreef** per vraag de antwoorden van alle teams.
+- Na de familieronde toont **Toon wie wat schreef** per vraag de antwoorden van alle teams.
 - Na elke ronde staat er hoelang het nog duurt, met een knop **Naar de finale** om vroeger te stoppen.
 - Staat er **gsm niet verbonden** bij een team, laat dat team de pagina dan opnieuw openen.
 - Maak je een nieuwe code, dan gaan open gsm's en tv-schermen vanzelf mee; teams tikken enkel nog op Meedoen.
@@ -61,7 +61,7 @@ Doe dit niet tijdens een quiz. Bewaar de leesbare vragen nooit op GitHub.
 | `open` | `q`, `show` en `acc` (lijst juiste antwoorden), `num` (een getal) of `all` (lijst van onderdelen, elk met zijn juiste antwoorden) |
 | `tie` (schiftingsvraag) | `q`, `num`, `show` |
 | `act` (doe-ronde) | geen vragen, wel `items` met `id`, `label` en `max` |
-| `fam` (vriendenronde) | geen vragen, wel `prompts` met `id` en `q` |
+| `fam` (familieronde) | geen vragen, wel `prompts` met `id` en `q` |
 
 Extra velden: `img` (foto), `pts` (punten), `dbt` (antwoorden die de jury moet beoordelen) en `res: true` (reservevraag, valt weg bij 'Kort spelen'), `late: true` (de foto verklapt het antwoord en komt pas bij de oplossing) en `play` (muziek die de jury afspeelt: `nummer`, `van`, `zoek` en `zonder`, de vraag als er geen muziek is). Elk `id` komt maar één keer voor.
 
