@@ -545,21 +545,21 @@ const DEMO = {v: 1, title: 'Oefenquiz', rounds: [
   {id: 'd1', n: 1, title: 'Oefenronde', emoji: '🥂', kind: 'mc', format: 'Meerkeuze', desc: 'Kies telkens A, B, C of D.', points: 1, joker: true, uur: 2, questions: [
     {id: 'd1q1', q: 'Hoeveel letters telt de naam van de laatste maand van het jaar?', opts: ['6', '8', '10', '12'], a: 1, show: 'B · 8'},
     {id: 'd1q2', q: 'Welke drank ontkurken veel mensen met een knal om middernacht?', opts: ['Melk', 'Thee', 'Champagne', 'Appelsap'], a: 2, show: 'C · Champagne'},
-    {id: 'd1q3', q: 'Op welke datum valt Driekoningen?', opts: ['25 december', '1 januari', '6 januari', '2 februari'], a: 2, show: 'C · 6 januari', res: true}]},
+    {id: 'd1q3', q: 'Welke maand telt de minste dagen?', opts: ['Januari', 'April', 'Februari', 'November'], a: 2, show: 'C · Februari', res: true}]},
   {id: 'd2', n: 2, title: 'Waar of niet waar', emoji: '🎆', kind: 'tf', format: 'Waar of niet waar?', desc: 'Tik op Waar of Niet waar.', points: 1, joker: true, questions: [
     {id: 'd2q1', q: '1 januari is in België een wettelijke feestdag.', a: true, show: 'Waar'},
-    {id: 'd2q2', q: 'Nieuwjaar valt elk jaar op dezelfde weekdag.', a: false, show: 'Niet waar'}]},
+    {id: 'd2q2', q: 'Een schrikkeljaar telt 367 dagen.', a: false, show: 'Niet waar'}]},
   {id: 'd3', n: 3, title: 'Open vragen', emoji: '🎩', theme: 'theater', kind: 'open', format: 'Open vraag', desc: 'Typ je antwoord.', points: 1, joker: true, questions: [
     {id: 'd3q1', q: 'Hoe heet de eerste maand van het jaar?', show: 'Januari', acc: ['januari', 'jan']},
     {id: 'd3q2', e: '🌃💥✨', hint: 'Wat zie je om middernacht?', show: 'Vuurwerk', acc: ['vuurwerk', 'het vuurwerk', 'fireworks']},
     {id: 'd3q3', q: 'Welk lied hoor je?', show: 'Happy birthday', acc: ['happy birthday', 'happy birthday to you', 'gelukkige verjaardag', 'lang zal hij leven'], play: {nummer: 'Happy birthday to you', van: 'Speel het begin, zonder te zingen.', zonder: 'Welk Engels lied zing je bij een verjaardagstaart?'}, res: true}]},
   {id: 'd4', n: 4, title: 'Doe-ronde', emoji: '⏱️', theme: 'disco', kind: 'act', format: 'Doe-ronde', desc: 'Eén speler per team, 60 seconden.', joker: false,
-    items: [{id: 'g1', label: 'Koekje op je hoofd', max: 3}],
-    stages: [{id: 'g1', type: 'game', label: 'Spel 1', e: '🍪', title: 'Koekje op je hoofd', desc: 'Leg een koekje op je voorhoofd en krijg het in je mond, zonder handen.', need: 'Koekjes'}]},
+    items: [{id: 'g1', label: 'De flamingo', max: 3}],
+    stages: [{id: 'g1', type: 'game', label: 'Spel 1', e: '🦩', title: 'De flamingo', desc: 'Sta op één been met je ogen dicht. Wie houdt het het langst vol?', need: 'Niets'}]},
   {id: 'd5', n: 5, title: 'Familieronde', emoji: '🙌', kind: 'fam', format: 'Wie schreef dit?', desc: 'Welk team schreef dit antwoord? Juist geraden: 1 punt. Raadt niemand jullie antwoord, dan krijgen jullie 2 bonuspunten.', points: 1, joker: false, uur: 2, questions: [],
     prompts: [{id: 'f1', q: 'Wat is onze mooiste familieherinnering?'}, {id: 'f2', q: 'Welk liedje past het best bij onze familie?'}]},
   {id: 'dt', n: 6, title: 'Schiftingsvraag', emoji: '🏆', kind: 'tie', format: 'Finale', desc: 'Eén getal. Wie het dichtst zit, wint bij gelijke stand.', joker: false, questions: [
-    {id: 'dtq', q: 'Hoeveel dagen tellen december, januari en februari samen (geen schrikkeljaar)?', num: 90, show: '90 dagen'}]}]};
+    {id: 'dtq', q: 'Hoeveel minuten duurt een voetbalwedstrijd, zonder rust en verlengingen?', num: 90, show: '90 minuten'}]}]};
 const KEYBLOB = window.KQ_KEY || null;
 const quizKey = KEYBLOB ? 'nk-quiz-' + KEYBLOB.id : 'nk-quiz';
 const normPin = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');

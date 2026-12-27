@@ -26,13 +26,13 @@ Vervang je een foto, pas dan ook deze lijst aan.
 | `r2q6.jpg` | Francisco Antunes | [Flickr](https://www.flickr.com/photos/vilavelosa/15484178490) |
 | `r2q7.jpg` | Chris Evans | [Flickr](https://www.flickr.com/photos/drumminhands/7992895184) |
 | `r2q8.jpg` | Frédéric BISSON | [Flickr](https://www.flickr.com/photos/zigazou76/5950967899) |
-| `r2q9.jpg` | Maja Dumat | [Flickr](https://www.flickr.com/photos/blumenbiene/14026997900/) |
+| `r2q9.jpg` | Michael Gwyther-Jones | [Flickr](https://www.flickr.com/photos/12587661@N06/2317445954) |
 | `r2q10.jpg` | Cristian Bortes | [Flickr](https://www.flickr.com/photos/bortescristian/443992402) |
 | `r2q11.jpg` | myfreeweb | [Flickr](https://www.flickr.com/photos/lol2fast4u/5517759922) |
-| `r2q12.jpg` | Gustav Holmström | [Flickr](https://www.flickr.com/photos/hejgustav/3155202202) |
+| `r2q12.jpg` | Blake Patterson | [Flickr](https://www.flickr.com/photos/blakespot/3435732929) |
 | `r4q1.jpg` | Jason Eppink | [Flickr](https://www.flickr.com/photos/jasoneppink/3818849642/) |
 | `r4q2.jpg` | megawheel360 | [Flickr](https://www.flickr.com/photos/megawheel360/4892677310) |
-| `r4q3.jpg` | Kim Støvring | [Flickr](https://www.flickr.com/photos/kimstovring/15672858775) |
+| `r4q3.jpg` | Nacho | [Flickr](https://www.flickr.com/photos/gonmi/13125520643) |
 | `r4q4.jpg` | Paul Hudson | [Flickr](https://www.flickr.com/photos/pahudson/16159840423) |
 | `r4q5.jpg` | KTM Notes | [Flickr](https://www.flickr.com/photos/ktmnotes/7893332402) |
 | `r4q6.jpg` | LiteWriting aka Loreen72 | [Flickr](https://www.flickr.com/photos/flickrchickr/7852723570) |
@@ -43,7 +43,7 @@ Vervang je een foto, pas dan ook deze lijst aan.
 | `r4q11.jpg` | Kuba Bożanowski | [Flickr](https://www.flickr.com/photos/jbozanowski/415016735) |
 | `r4q12.jpg` | notnef | [Flickr](https://www.flickr.com/photos/fentonetal/10918184674) |
 | `r5q1.jpg` | Andrew Bone | [Flickr](https://www.flickr.com/photos/andreboeni/17067668507) |
-| `r5q2.jpg` | AJ Batac | [Flickr](https://www.flickr.com/photos/ajbatac/8331059989) |
+| `r5q2.jpg` | Luc Slosse | [Flickr](https://www.flickr.com/photos/44369616@N07/5157465707) |
 | `r5q3.jpg` | urbanfoodie33 | [Flickr](https://www.flickr.com/photos/75574760@N00/4023783558) |
 | `r5q4.jpg` | neverything | [Flickr](https://www.flickr.com/photos/neverything/339936005) |
 | `r5q5.jpg` | Robert Couse-Baker | [Flickr](https://www.flickr.com/photos/29233640@N07/16989438268) |
@@ -68,4 +68,4 @@ Vervang je een foto, pas dan ook deze lijst aan.
 | `r7q13.jpg` | Thomas Shahan | [Flickr](https://www.flickr.com/photos/49580580@N02/19935074914) |
 | `r7q14.jpg` | Les Chatfield | [Flickr](https://www.flickr.com/photos/elsie/2325076174) |
 | `r7q15.jpg` | Avinash Kunnath | [Flickr](https://www.flickr.com/photos/avinashkunnath/3760247526) |
-| `tbq.jpg` | Kyle Taylor | [Flickr](https://www.flickr.com/photos/kyletaylor/4268584894) |
+| `tbq.jpg` | Toshimasa Ishibashi | [Flickr](https://www.flickr.com/photos/iandeth/433183879) |
