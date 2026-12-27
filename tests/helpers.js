@@ -3,7 +3,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const {WebSocketServer} = require('ws');
 const {chromium} = require('playwright');
 const ROOT = path.join(__dirname, '..');
-const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg'};
+const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg'};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function packet(h, body) {

@@ -47,24 +47,26 @@ describe('nieuwe onderdelen', {concurrency: 5}, () => {
     assert.match(await p.getAttribute('a[href*="youtube"]', 'href'), /search_query=Geheim%20lied$/);
   });
 
-  test('de quiz speelt zelf muziek: op de tv, of op dit toestel als er geen tv is', async w => {
-    const Q = {v: 1, rounds: [{id: 'k1', n: 1, title: 'Klank', kind: 'open', theme: 'orkest', format: 'F', desc: 'D', questions: [1, 2].map(i => ({id: 'k1q' + i, q: `Wat hoor je ${i}?`, show: 'Kat', acc: ['kat'], klank: {bestand: `audio/mzq${i}.mp3`, nummer: 'Geheim lied', stijl: 'Reggae', zonder: 'Wat miauwt?'}}))}]};
-    const c = await w.device(() => { window.klank = []; const P = AudioBufferSourceNode.prototype; for (const k of ['start', 'stop']) { const f = P[k]; P[k] = function (...a) { window.klank.push(k); return f.apply(this, a); }; } });
-    let blob = 'window.KQ_KEY={}'; await c.route(/js\/vragen\.js/, r => r.fulfill({contentType: 'text/javascript', body: blob}));
+  test('mysterieronde: de gsm verzamelt de eigen letters, de tv verklapt ze pas bij de oplossingen', async w => {
+    const Q = {v: 1, rounds: [{id: 's1', n: 1, title: 'Spoor', kind: 'open', theme: 'dossier', spoor: true, verhaal: 'Er was eens een dief.', format: 'F', desc: 'D', questions: [
+      {id: 's1q1', plek: 'In de keuken', ding: 'glas', q: 'Wat is geel met gaten?', show: 'Kaas', acc: ['kaas']}, {id: 's1q2', plek: 'In de tuin', ding: 'boek', q: 'Waar eet je aan?', show: 'Tafel', acc: ['tafel']},
+      {id: 's1q3', plek: 'Op zolder', q: 'Welk fruit is rood?', show: 'Appel', acc: ['appel']}, {id: 's1q4', plek: 'De ontknoping', ding: 'dader', slot: 'KAT', pts: 3, q: 'Wie is de dief?', show: 'De kat', acc: ['kat', 'de kat']}]}]};
+    const c = await w.device(); let blob = 'window.KQ_KEY={}'; await c.route(/js\/vragen\.js/, r => r.fulfill({contentType: 'text/javascript', body: blob}));
     const v = await w.open(c, 'vragen.html'); blob = await v.evaluate(async q => kqBeheer.fileText(await kqBeheer.lock(q, 'Test 1234')), Q);
-    assert.match((await v.evaluate(q => { q.rounds[0].questions[0].klank.bestand = 'https://x.be/a.mp3'; return kqBeheer.check(q); }, Q)).join(), /'klank' heeft/); await v.close();
-    const p = await w.open(c, '#jury'); await p.fill('#kqpin', 'test1234'); await p.click('#kqpinf button'); await p.waitForSelector('text=Ronde 1 speelt zelf muziek');
-    const hoor = (x, k) => x.waitForFunction(n => window.klank.join().endsWith(n), k), stil = async x => { await sleep(400); return x.evaluate(() => window.klank.length); };
-    await act(p, 'mus', 'test'); await hoor(p, 'start'); await act(p, 'mus', 'stop'); await hoor(p, 'start,stop');
+    assert.deepEqual(await v.evaluate(q => [kqBeheer.check(q).length, (q.rounds[0].questions[0].show = 'Brood', kqBeheer.check(q).join())].map(x => typeof x === 'string' ? /bij 'spoor'/.test(x) : x), Q), [0, true]);
+    assert.match(await v.evaluate(q => kqDruk(q, []), Q), /Lees voor:.*Er was eens een dief.*In de keuken/s); await v.close();
+    const p = await w.open(c, '#jury'); await p.fill('#kqpin', 'test1234'); await p.click('#kqpinf button'); await p.waitForSelector('text=Klaar om te beginnen');
     await act(p, 'tab', 'teams'); const code = (await p.textContent('.kq-code')).replace(/\s/g, ''); await act(p, 'tab', 'nu');
-    const a = await w.team(code, 'A'), tv = await w.open(c, '#tv'); await tv.waitForSelector('.v-lobby .tchip'); await tv.click('.title'); await p.waitForSelector('text=Tv-scherm staat open');
-    const voor = await stil(p); await start(p, 'k1'); await hoor(tv, 'start'); await tv.waitForSelector('.tv.f-orkest.speelt .eq'); await a.p.waitForSelector('text=Luister goed');
-    assert.equal(await stil(p), voor, 'met een tv speelt de jury niet mee'); await p.waitForSelector('text=De tv speelt: Geheim lied');
-    assert.doesNotMatch(await tv.content() + await a.p.content(), /Geheim|mzq1/);
-    await act(p, 'pause'); await hoor(tv, 'start,stop'); await act(p, 'resume'); await tv.waitForSelector('.v-q:not(.speelt)');
-    await act(p, 'mus', 'speel'); await hoor(tv, 'stop,start'); await act(p, 'lock'); await hoor(tv, 'start,stop'); await p.waitForSelector('[data-act=solve]');
-    await act(p, 'mus', 'speel'); await hoor(tv, 'stop,start'); await act(p, 'solve'); await tv.waitForSelector('.tv.v-one.speelt .lp'); await act(p, 'next'); await hoor(tv, 'start,stop,start'); await tv.waitForSelector('text=Wat hoor je 2?');
-    const n = await stil(tv), tv2 = await w.open(c, '#tv'); await tv2.waitForSelector('.v-q'); assert.equal(await stil(tv2), 0, 'na herladen begint het niet halverwege'); assert.equal(await stil(tv), n);
+    const a = await w.team(code, 'A'), tv = await w.open(c, '#tv'); await tv.waitForSelector('.v-lobby .tchip');
+    const letters = x => x.$$eval('.sporen i', e => e.map(i => i.textContent || '_').join('')), wacht = (x, s) => x.waitForFunction(t => [...document.querySelectorAll('.sporen i')].map(i => i.textContent || '_').join('') === t, s);
+    await start(p, 's1', false); await p.waitForSelector('text=Er was eens een dief.'); await p.click('.ctrl [data-act=open]');
+    for (const [i, [antw, eigen]] of [['Een kaas', 'K__'], ['Bord', 'KB_'], ['appel', 'KBA'], ['de kat', 'KBA']].entries()) {
+      await tv.waitForSelector('text=' + Q.rounds[0].questions[i].q); assert.equal(await letters(tv), ['?__', '??_', '???', '???'][i]);
+      await a.p.waitForSelector('text=' + Q.rounds[0].questions[i].plek); await a.p.fill('[data-qid]', antw); await a.p.click('.ansform button'); await wacht(a.p, eigen);
+      await p.waitForSelector(i < 3 ? 'text=Dit antwoord geeft de letter ' + 'KTA'[i] : 'text=Antwoord: De kat'); assert.doesNotMatch(await a.p.content(), /KAT|slot/); await act(p, 'next');
+    }
+    await act(p, 'reveal1'); await wacht(tv, 'K__'); await act(p, 'rnext'); await wacht(tv, 'KT_'); await act(p, 'rnext'); await wacht(tv, 'KTA'); await act(p, 'rnext'); await wacht(tv, 'KAT');
+    assert.equal(await totals(p), '5');
   });
 
   test('na de familieronde komt wie wat schreef, vraag per vraag', async w => {

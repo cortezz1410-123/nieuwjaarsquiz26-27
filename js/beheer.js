@@ -39,12 +39,15 @@ function check(quiz) {
     if (r.kind === 'act') { if (!Array.isArray(r.items) || !r.items.length) out.push(`${R}: 'items' ontbreekt.`); else for (const it of r.items) if (!it.id || !it.label || !(it.max > 0)) out.push(`${R}: elk item heeft 'id', 'label' en 'max' nodig.`); return; }
     if (r.kind === 'fam') { if (!Array.isArray(r.prompts) || !r.prompts.length || r.prompts.some(p => !p.id || !p.q)) out.push(`${R}: elke familievraag in 'prompts' heeft 'id' en 'q' nodig.`); return; }
     if (!Array.isArray(r.questions) || !r.questions.length) { out.push(`${R}: 'questions' ontbreekt.`); return; }
+    if (r.spoor) {
+      const last = r.questions[r.questions.length - 1], L = r.questions.slice(0, -1).map(q => String(q.show || '')[0]?.toUpperCase());
+      if (!last.slot || r.questions.slice(0, -1).some(q => q.slot) || r.questions.some(q => q.res) || L.sort().join('') !== [...last.slot].sort().join('')) out.push(`${R}: bij 'spoor' heeft alleen de laatste vraag 'slot', de naam in hoofdletters. De eerste letters van de andere antwoorden vormen samen die naam, en er zijn geen reservevragen.`);
+    }
     r.questions.forEach((q, k) => {
       const Q = `${R}, vraag ${k + 1}`;
       id(q.id, Q);
       if (!q.q && !q.e) out.push(`${Q}: de vraag zelf ('q') ontbreekt.`);
       if (q.play && !q.play.nummer) out.push(`${Q}: 'play' heeft 'nummer' nodig (wat de jury moet afspelen).`);
-      if (q.klank && !(/^audio\/[\w-]+\.mp3$/.test(q.klank.bestand || '') && q.klank.nummer)) out.push(`${Q}: 'klank' heeft 'bestand' (audio/….mp3) en 'nummer' nodig.`);
       if (!q.show) out.push(`${Q}: 'show' (het antwoord op het scherm) ontbreekt.`);
       if (r.kind === 'mc') { if (!Array.isArray(q.opts) || q.opts.length < 2) out.push(`${Q}: 'opts' (de keuzes) ontbreekt.`); else if (!Number.isInteger(q.a) || q.a < 0 || q.a >= q.opts.length) out.push(`${Q}: 'a' moet een getal van 0 tot ${q.opts.length - 1} zijn (0 = A).`); }
       if (r.kind === 'tf' && typeof q.a !== 'boolean') out.push(`${Q}: 'a' moet true of false zijn.`);

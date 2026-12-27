@@ -5,14 +5,13 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '
 const L = 'ABCDEFGH', times = (n, f) => Array.from({length: n}, (_, i) => f(i)).join('');
 const res = x => x.res ? ' <i>(reserve)</i>' : '';
 const plain = q => String(q.show).replace(/^[A-H] · /, '');
-const ask = q => (q.e ? `<span class="em">${esc(q.e)}</span> ` : '') + esc(q.q || (q.hint || 'Wat is dit?') + ' (laat de emoji zien)');
+const ask = q => (q.plek ? `<i>${esc(q.plek)}.</i> ` : '') + (q.e ? `<span class="em">${esc(q.e)}</span> ` : '') + esc(q.q || (q.hint || 'Wat is dit?') + ' (laat de emoji zien)');
 const pts = (r, i, q) => q.pts || (r.sub === '369' && i % 3 === 2 ? 3 : r.points || 1);
 
 function juryQuestion(r, q, i) {
   const p = pts(r, i, q);
   let h = `<li${q.res ? ' class="rsv"' : ''}><p class="v"><b>${i + 1}.</b> ${ask(q)}${p > 1 ? ` <b>(${p} punten)</b>` : ''}${res(q)}</p>`;
   if (q.play) h += `<p class="mz">Speel af: <b>${esc(q.play.nummer)}</b>. ${esc(q.play.van)}${q.play.zonder ? ` Geen muziek? Vraag dan: “${esc(q.play.zonder)}”` : ''}</p>`;
-  if (q.klank) h += `<p class="mz">De quiz speelt: <b>${esc(q.klank.nummer)}</b>${q.klank.stijl ? ` (${esc(q.klank.stijl)})` : ''}.${q.klank.zonder ? ` Geen geluid? Vraag dan: “${esc(q.klank.zonder)}”` : ''}</p>`;
   if (q.opts) h += `<p class="k">${q.opts.map((o, k) => `<span${k === q.a ? ' class="goed"' : ''}>${L[k]}. ${esc(o)}</span>`).join(' ')}</p>`;
   return h + `<p class="a">✔ ${q.opts ? L[q.a] + ', ' : ''}${esc(plain(q))}</p></li>`;
 }
@@ -24,7 +23,7 @@ const RULES = {
   fam: 'Haal vóór de quiz de formulieren op. Kies per vraag het antwoord van één team en lees het voor zonder de naam. De andere teams schrijven op wie het schreef: 1 punt als het juist is. Raadt niemand het, dan krijgt het team dat het schreef 2 punten.',
 };
 function juryRound(r) {
-  const head = `<h2>Ronde ${esc(r.n)}: ${esc(r.title)}</h2><p class="r">${esc(r.kind === 'act' ? r.desc : RULES[r.kind] || r.desc)}${r.joker ? ' De joker telt hier: vraag vóór de eerste vraag wie hem inzet.' : ''}</p>`;
+  const head = `<h2>Ronde ${esc(r.n)}: ${esc(r.title)}</h2><p class="r">${esc(r.kind === 'act' ? r.desc : RULES[r.kind] || r.desc)}${r.joker ? ' De joker telt hier: vraag vóór de eerste vraag wie hem inzet.' : ''}</p>${r.verhaal ? `<p class="r"><b>Lees voor:</b> ${esc(r.verhaal)}</p>` : ''}`;
   let body = '';
   if (r.kind === 'act' && r.stages?.length && r.stages.every(s => s.type === 'words')) body = `<ol><li><p class="v">Per beurt krijgt één speler een kaartje. De kaartjes voor ${r.stages.length} beurten staan verderop.</p></li></ol>`;
   else if (r.kind === 'act') body = `<ol>${(r.stages || []).map(s => s.type === 'words' ? `<li><p class="v"><b>${esc(s.label)}.</b> Zes woorden, zie de kaartjes verderop.${res(s)}</p></li>` : `<li><p class="v"><b>${esc(s.label)}: ${esc(s.title)}.</b> ${esc(s.desc)}${res(s)}</p>${s.need ? `<p class="k">Nodig: ${esc(s.need)}</p>` : ''}</li>`).join('')}</ol>`;

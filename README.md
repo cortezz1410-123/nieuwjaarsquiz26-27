@@ -13,7 +13,7 @@ De app is een kopie van een kerstquiz, met eigen vragen, foto's, tekeningen en p
 
 - **Speelduur:** kies in het jurypaneel bij **Alles klaar?** of je alles speelt (± 2 uur en 45 minuten), kort speelt (zonder reservevragen) of **één uur** speelt met een kleinere keuze van rondes.
 - **Muziek:** bij sommige vragen speelt de jury zelf een liedje af. Het jurypaneel zegt welk, met een link naar YouTube en Spotify. Gebruik een ander toestel dan de tv, want de titel verklapt het antwoord. Teams en tv zien de titel niet.
-- **Het gala-orkest:** in deze ronde speelt de quiz zelf de muziek. Het fragment start op de tv zodra de vraag opent en stopt als ze sluit. In het jurypaneel kan je het opnieuw afspelen, stoppen of op je eigen toestel laten klinken. Zonder tv-scherm speelt het jurytoestel. Zet vooraf het volume goed met het proefstukje bij 'Alles klaar?'.
+- **Diefstal op het gala:** in deze ronde is elke vraag een spoor. De eerste letters van de antwoorden vormen, door elkaar, samen de dader; in de laatste vraag ontmaskeren de teams die. Het jurypaneel geeft het verhaal om voor te lezen, elke gsm toont de letters van de eigen antwoorden, en de tv verklapt de juiste letters pas bij de oplossingen.
 - **Reserve op papier:** open `vragen.html`, typ de pincode en kies **Afdrukken of bewaren als pdf**. Je krijgt de vragen met antwoorden, woordkaartjes, bladen per team en een scoreblad, voor als het internet uitvalt.
 
 ## Op de avond zelf
@@ -64,11 +64,11 @@ Doe dit niet tijdens een quiz. Bewaar de leesbare vragen nooit op GitHub.
 | `act` (doe-ronde) | geen vragen, wel `items` met `id`, `label` en `max` |
 | `fam` (familieronde) | geen vragen, wel `prompts` met `id` en `q` |
 
-Extra velden: `img` (foto), `pts` (punten), `dbt` (antwoorden die de jury moet beoordelen) en `res: true` (reservevraag, valt weg bij 'Kort spelen'), `late: true` (de foto verklapt het antwoord en komt pas bij de oplossing) en `play` (muziek die de jury afspeelt: `nummer`, `van`, `zoek` en `zonder`, de vraag als er geen muziek is) of `klank` (muziek die de quiz zelf afspeelt: `bestand` in de map `audio`, `nummer`, `stijl` en `zonder`). Elk `id` komt maar één keer voor.
+Extra velden: `img` (foto), `pts` (punten), `dbt` (antwoorden die de jury moet beoordelen) en `res: true` (reservevraag, valt weg bij 'Kort spelen'), `late: true` (de foto verklapt het antwoord en komt pas bij de oplossing) en `play` (muziek die de jury afspeelt: `nummer`, `van`, `zoek` en `zonder`, de vraag als er geen muziek is). Voor een mysterieronde zet je `spoor: true` bij de ronde, met `verhaal` (de tekst om voor te lezen). Elke vraag krijgt daar een `plek` en een `ding` (de tekening onder het vergrootglas: `glas`, `steen`, `bloem`, `boek`, `stenen`, `kelder`, `roos`, `brief` of `dader`). De laatste vraag heeft `slot`: de naam in hoofdletters die de eerste letters van de andere antwoorden vormen. Elk `id` komt maar één keer voor.
 
 Bij een ronde zet je met `joker: true` of teams er hun joker mogen inzetten, en met `uur` hoeveel vragen of spelletjes meedoen als je één uur speelt. Rondes zonder `uur` vallen dan weg.
 
-Elke ronde krijgt vanzelf een kleur, een tekening en een indeling, volgens haar nummer. Wil je een andere, zet dan `theme` bij de ronde: `wereld`, `belgie`, `menu`, `theater`, `tafel`, `disco`, `toren`, `orkest`, `masker`, `loper` of `finale`.
+Elke ronde krijgt vanzelf een kleur, een tekening en een indeling, volgens haar nummer. Wil je een andere, zet dan `theme` bij de ronde: `wereld`, `belgie`, `menu`, `theater`, `tafel`, `disco`, `toren`, `dossier`, `masker`, `loper` of `finale`.
 
 De soort vraag bepaalt hoe de antwoorden op tv staan: champagneglazen (`mc`), borden (`mc` met `tafel`), enveloppen (`mc` met `loper`), maskers (`fam`), twee kanten die klinken (`tf`), een toneel (`open` met `theater`), een champagnetoren (`open` met `toren` en 6 tot 21 vragen), een menukaart (andere `open`) of een knallende fles (`tie`).
 
@@ -85,7 +85,6 @@ De soort vraag bepaalt hoe de antwoorden op tv staan: champagneglazen (`mc`), bo
 | `js/qr.js` | QR-code |
 | `css/quiz.css` | alle stijlen en animaties; op tv groeien vraag en antwoorden vanzelf tot ze net passen (`fitTv` in `js/app.js`) |
 | `img` | de foto's bij de vragen; makers en licenties staan in [FOTOS.md](FOTOS.md) |
-| `audio` | de fragmenten van Het gala-orkest, `oefen.mp3` voor de oefenquiz en `test.mp3` als proefstukje |
 | `gala` | glitter voor de achtergronden, zelf gemaakt |
 | `fonts` | de lettertypes Limelight en Jost |
 
@@ -104,8 +103,6 @@ npm test
 ```
 
 Foto's: Flickr, CC BY 2.0 (zie [FOTOS.md](FOTOS.md)).
-
-Muziek: eigen arrangementen van melodieën waarop geen auteursrecht meer rust, gespeeld met de instrumenten van FluidR3 GM (Frank Wen, MIT-licentie).
 
 Lettertypes: Limelight en Jost, SIL Open Font License (zie `fonts`).
 

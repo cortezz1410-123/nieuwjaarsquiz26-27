@@ -552,7 +552,7 @@ const DEMO = {v: 1, title: 'Oefenquiz', rounds: [
   {id: 'd3', n: 3, title: 'Open vragen', emoji: '🎩', theme: 'theater', kind: 'open', format: 'Open vraag', desc: 'Typ je antwoord.', points: 1, joker: true, questions: [
     {id: 'd3q1', q: 'Hoe heet de eerste maand van het jaar?', show: 'Januari', acc: ['januari', 'jan']},
     {id: 'd3q2', e: '🌃💥✨', hint: 'Wat zie je om middernacht?', show: 'Vuurwerk', acc: ['vuurwerk', 'het vuurwerk', 'fireworks']},
-    {id: 'd3q3', q: 'Welk lied hoor je?', show: 'Happy birthday', acc: ['happy birthday', 'happy birthday to you', 'gelukkige verjaardag', 'lang zal hij leven'], klank: {bestand: 'audio/oefen.mp3', nummer: 'Happy birthday to you', stijl: 'Dorpsfanfare', zonder: 'Welk Engels lied zing je bij een verjaardagstaart?'}, res: true}]},
+    {id: 'd3q3', q: 'Welk lied hoor je?', show: 'Happy birthday', acc: ['happy birthday', 'happy birthday to you', 'gelukkige verjaardag', 'lang zal hij leven'], play: {nummer: 'Happy birthday to you', van: 'Speel het begin, zonder te zingen.', zonder: 'Welk Engels lied zing je bij een verjaardagstaart?'}, res: true}]},
   {id: 'd4', n: 4, title: 'Doe-ronde', emoji: '⏱️', theme: 'disco', kind: 'act', format: 'Doe-ronde', desc: 'Eén speler per team, 60 seconden.', joker: false,
     items: [{id: 'g1', label: 'De flamingo', max: 3}],
     stages: [{id: 'g1', type: 'game', label: 'Spel 1', e: '🦩', title: 'De flamingo', desc: 'Sta op één been met je ogen dicht. Wie houdt het het langst vol?', need: 'Niets'}]},
