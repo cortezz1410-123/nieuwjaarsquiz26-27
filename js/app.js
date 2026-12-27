@@ -464,6 +464,7 @@ function everyone(s) {
 function autoClose() {
   const now = Date.now(); if (now - lastBeat > 3000) wokeAt = now; lastBeat = now;
   const s = S.state;
+  if (!s?.open) allSig = ''; /* after a pause the three quiet seconds start again */
   if (!canRun() || !s?.open || !s.qid || s.phase !== 'question') return;
   /* All answers in: three quiet seconds to change your mind, then the question closes. */
   const sig = s.auto && everyone(s) ? s.qid + JSON.stringify(teamIds().map(id => S.answers[id]?.[s.qid])) : '';
