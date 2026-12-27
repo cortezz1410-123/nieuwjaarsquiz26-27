@@ -44,6 +44,7 @@ function check(quiz) {
       id(q.id, Q);
       if (!q.q && !q.e) out.push(`${Q}: de vraag zelf ('q') ontbreekt.`);
       if (q.play && !q.play.nummer) out.push(`${Q}: 'play' heeft 'nummer' nodig (wat de jury moet afspelen).`);
+      if (q.klank && !(/^audio\/[\w-]+\.mp3$/.test(q.klank.bestand || '') && q.klank.nummer)) out.push(`${Q}: 'klank' heeft 'bestand' (audio/….mp3) en 'nummer' nodig.`);
       if (!q.show) out.push(`${Q}: 'show' (het antwoord op het scherm) ontbreekt.`);
       if (r.kind === 'mc') { if (!Array.isArray(q.opts) || q.opts.length < 2) out.push(`${Q}: 'opts' (de keuzes) ontbreekt.`); else if (!Number.isInteger(q.a) || q.a < 0 || q.a >= q.opts.length) out.push(`${Q}: 'a' moet een getal van 0 tot ${q.opts.length - 1} zijn (0 = A).`); }
       if (r.kind === 'tf' && typeof q.a !== 'boolean') out.push(`${Q}: 'a' moet true of false zijn.`);

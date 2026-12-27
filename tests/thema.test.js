@@ -8,7 +8,7 @@ const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - 
 const base = vars(':root'), papier = vars('.kq-tvjoin'), gsm = vars('.card.vr');
 
 test('elk thema heeft een kleur, een tekening en leesbare tekst', () => {
-  assert.equal(window.kqThemes.length, 10);
+  assert.equal(window.kqThemes.length, 11);
   for (const t of ['', ...window.kqThemes]) {
     const v = t ? {...base, ...vars(`[data-theme=${t}]`)} : base;
     if (t) { assert.ok(vars(`[data-theme=${t}]`).bg, t); assert.match(window.kqScene(t), /^<svg class="scene"/); assert.doesNotMatch(window.kqScene(t), /NaN|undefined/); }
@@ -28,6 +28,6 @@ test('elke ronde krijgt haar eigen thema', () => {
   assert.equal(new Set(real).size, 7);
   assert.equal(T({round: 'x', n: 9, kind: 'fam'}), 'masker'); assert.equal(T({round: 'x', n: 9, kind: 'tie'}), 'finale');
   assert.equal(T({id: 'eigen', n: 2, kind: 'mc'}), 'belgie'); assert.equal(T({id: 'eigen', n: 9, kind: 'mc'}), 'belgie');
-  assert.equal(T({round: 'r1', theme: 'toren'}), 'toren'); assert.equal(T({round: 'jaar', n: 8, kind: 'mc', theme: 'loper'}), 'loper'); assert.equal(T({round: 'r1', theme: 'bestaat niet'}), 'wereld');
+  assert.equal(T({round: 'r1', theme: 'toren'}), 'toren'); assert.equal(T({round: 'jaar', n: 8, kind: 'mc', theme: 'loper'}), 'loper'); assert.equal(T({round: 'mz', n: 7, kind: 'open', theme: 'orkest'}), 'orkest'); assert.equal(T({round: 'r1', theme: 'bestaat niet'}), 'wereld');
   assert.equal(T(null), ''); assert.equal(window.kqScene('toString'), '');
 });

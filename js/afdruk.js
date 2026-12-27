@@ -12,6 +12,7 @@ function juryQuestion(r, q, i) {
   const p = pts(r, i, q);
   let h = `<li${q.res ? ' class="rsv"' : ''}><p class="v"><b>${i + 1}.</b> ${ask(q)}${p > 1 ? ` <b>(${p} punten)</b>` : ''}${res(q)}</p>`;
   if (q.play) h += `<p class="mz">Speel af: <b>${esc(q.play.nummer)}</b>. ${esc(q.play.van)}${q.play.zonder ? ` Geen muziek? Vraag dan: “${esc(q.play.zonder)}”` : ''}</p>`;
+  if (q.klank) h += `<p class="mz">De quiz speelt: <b>${esc(q.klank.nummer)}</b>${q.klank.stijl ? ` (${esc(q.klank.stijl)})` : ''}.${q.klank.zonder ? ` Geen geluid? Vraag dan: “${esc(q.klank.zonder)}”` : ''}</p>`;
   if (q.opts) h += `<p class="k">${q.opts.map((o, k) => `<span${k === q.a ? ' class="goed"' : ''}>${L[k]}. ${esc(o)}</span>`).join(' ')}</p>`;
   return h + `<p class="a">✔ ${q.opts ? L[q.a] + ', ' : ''}${esc(plain(q))}</p></li>`;
 }

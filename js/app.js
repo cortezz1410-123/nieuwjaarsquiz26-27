@@ -144,10 +144,21 @@ function tvPic(q) {
   return src ? `<div class="tvpic" data-k="pic-${esc(q.id)}"><img src="${esc(src)}" alt="" data-q="${esc(q.id)}" onerror="kqImgErr(this)"></div>` : '';
 }
 /* While the question is open: no photo that gives the answer away (late), and a turning record if the jury plays a song. */
-const askPic = q => q?.play ? `<div class="tvpic lp" data-k="lp-${esc(q.id)}">${ART.record()}</div>` : q?.late ? '' : tvPic(q);
+const askPic = q => q?.play || q?.klank ? `<div class="tvpic lp" data-k="lp-${esc(q.id)}">${ART.record()}</div>` : q?.late ? '' : tvPic(q);
 /* The song is only for the jury: it never goes to the phones. */
 const songLinks = p => { const t = encodeURIComponent(p.zoek || p.nummer); return `<div class="row" style="margin-top:10px"><a class="btn ghost small" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=${t}">Zoek op YouTube</a><a class="btn ghost small" target="_blank" rel="noopener noreferrer" href="https://open.spotify.com/search/${t}">Zoek op Spotify</a></div>`; };
 const songBox = q => q?.play ? `<div class="joker" data-k="song-${esc(q.id)}"><h3>🎵 Speel nu af: ${esc(q.play.nummer)}</h3><p style="margin-top:6px">${esc(q.play.van)}</p>${songLinks(q.play)}<p class="note">Speel het af op een ander toestel dan de tv: de titel verklapt het antwoord.${q.play.zonder ? ` Geen muziek bij de hand? Lees dan voor: “${esc(q.play.zonder)}”` : ''}</p></div>` : '';
+/* Music the quiz plays itself: on the tv, or on this device if no tv is open. */
+const MUSBTN = (v, t, cls = '') => `<button class="btn small${cls}" data-act="mus" data-v="${v}">${t}</button>`;
+function klankBox(q) {
+  const k = q?.klank; if (!k) return '';
+  const tvs = window.kqTvs?.() || [], stil = tvs.length && !tvs.includes('tv2');
+  return `<div class="joker" data-k="song-${esc(q.id)}"><h3>🎵 ${tvs.length ? 'De tv speelt' : 'Dit toestel speelt'}: ${esc(k.nummer)}</h3>${k.stijl ? `<p style="margin-top:6px">Stijl: ${esc(k.stijl)}</p>` : ''}
+    ${stil ? `<p class="bad" style="margin-top:8px;font-weight:700">De tv geeft geen geluid. ${tvs.includes('tv1') ? 'Klik één keer op het tv-scherm' : 'Tik onderaan op het tv-scherm op ‘Geluid’'}, of speel het af op dit toestel.</p>` : ''}
+    <div class="row" style="margin-top:10px">${MUSBTN('speel', 'Nog eens afspelen')}${MUSBTN('stop', 'Stoppen', ' ghost')}${tvs.length ? `<button class="btn ghost small" data-act="mushier">${muz.hier ? 'Stoppen op dit toestel' : 'Afspelen op dit toestel'}</button>` : ''}</div>
+    ${k.zonder ? `<p class="note">Lukt het geluid niet? Lees dan voor: “${esc(k.zonder)}”</p>` : ''}</div>`;
+}
+const hasKlank = r => (r?.questions || []).some(q => q.klank);
 const songsOf = r => (r.questions || []).filter(q => q.play).map(q => q.play.nummer);
 const nowT = () => (window.kqNow ? window.kqNow() : Date.now());
 
@@ -391,7 +402,7 @@ function roundPub(r) {
 }
 function qPub(r, q, i) {
   return Object.assign(roundPub(r), {qid: q.id, num: i + 1, q: q.q || null, e: q.e || null, hint: q.hint || null,
-    opts: q.opts || null, pts: q.pts || r.points || 1, quote: q.quote || null, fam: q.fam || null, play: !!q.play});
+    opts: q.opts || null, pts: q.pts || r.points || 1, quote: q.quote || null, fam: q.fam || null, play: !!(q.play || q.klank)});
 }
 function lockQ(qid, b) {
   const [r, q] = qById(qid); if (!q) return;
@@ -497,7 +508,7 @@ function doOpenQ(qid) {
   const again = !!b.q[qid];
   (b.qat ??= {})[qid] = nowT(); if (b.shown) delete b.shown[qid];
   putBook(b);
-  putState({phase: 'question', round: r.id, qid, open: true, reveal: false, board: false, stage: null, auto: autoPref && !again, timer: newTimer(q.play && timerPref ? Math.max(60, timerPref) : timerPref), pub: qPub(r, q, r.questions.indexOf(q))});
+  putState({phase: 'question', round: r.id, qid, open: true, reveal: false, board: false, stage: null, auto: autoPref && !again, timer: newTimer((q.play || q.klank) && timerPref ? Math.max(60, timerPref) : timerPref), mus: q.klank ? {n: Date.now(), q: qid, aan: 1, o: 1} : null, pub: qPub(r, q, r.questions.indexOf(q))});
 }
 function lockNow() { closeThen(null); }
 function setShort(lvl) {
@@ -885,6 +896,54 @@ const snd = {
 };
 try { snd.on = localStorage.getItem('nk-snd') !== '0'; } catch (e) {}
 document.addEventListener('pointerdown', e => { if (owner && snd.on && !e.target.closest?.('[data-act=snd]')) { snd.init(); if (mode === 'tv') setTimeout(() => { sched(); window.kqPing?.(); }, 300); } });
+/* The state says what should sound: mus = {n: a new number each time, q: the question or 'test', aan: on, o: only while the question is open}.
+   The device that plays it (the tv, or the jury if there is no tv) follows that. */
+const muz = {
+  key: null, nr: 0, src: null, gain: null, an: null, id: null, hier: false, files: new Map(),
+  file(u) {
+    let f = this.files.get(u);
+    if (!f) { f = fetch(u).then(r => { if (!r.ok) throw new Error('geen klank'); return r.arrayBuffer(); }); this.files.set(u, f); f.catch(() => setTimeout(() => this.files.delete(u), 5000)); }
+    return f;
+  },
+  stop() {
+    this.nr++; const s = this.src, g = this.gain; this.src = this.id = null; this.hier = false;
+    if (s) try { const t = snd.ctx.currentTime; g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.35); s.stop(t + 0.4); } catch (e) {}
+  },
+  async play(u, id, wait = 0, hier = false) {
+    this.stop(); snd.init(); const c = snd.ctx, nr = this.nr; if (!c) return;
+    this.hier = hier;
+    try {
+      const b = await c.decodeAudioData((await this.file(u)).slice(0));
+      if (nr !== this.nr) return;
+      if (c.state !== 'running') { this.hier = false; sched(); return; }
+      const s = c.createBufferSource(), g = c.createGain(); this.an ??= Object.assign(c.createAnalyser(), {fftSize: 2048, smoothingTimeConstant: 0.72});
+      s.buffer = b; s.connect(g); g.connect(this.an); this.an.connect(c.destination);
+      s.onended = () => { if (this.src === s) { this.src = this.id = null; this.hier = false; sched(); } };
+      this.src = s; this.gain = g; this.id = id; s.start(c.currentTime + wait); sched(); requestAnimationFrame(eqStep);
+    } catch (e) { if (nr === this.nr) { this.hier = false; sched(); } }
+  },
+};
+const TESTKLANK = 'audio/test.mp3';
+const klankUrl = id => id === 'test' ? TESTKLANK : qById(id)[1]?.klank?.bestand;
+function muzAfter() {
+  if (!owner || !S.quiz || !S.loaded.state || mode === 'team') return;
+  const s = st(), m = s.mus, was = muz.key, here = mode === 'tv' || !(window.kqTvs?.() || []).length;
+  const live = !!m?.aan && !s.pause && !s.aftel && (m.q === 'test' || (m.q === s.qid && s.phase === 'question' && (!m.o || s.open)));
+  muz.key = m?.n || 0;
+  if (here && s.round) { const qs = roundById(s.round)?.questions || [], k = Math.max(0, qs.findIndex(q => q.id === s.qid)); for (const q of qs.slice(k, k + 3)) if (q.klank) muz.file(q.klank.bestand); }
+  if (was == null) return; /* just (re)loaded: do not start in the middle */
+  if (!live) { if ((muz.id || muz.nr !== muz.stil) && !muz.hier) { muz.stop(); muz.stil = muz.nr; } return; }
+  if (muz.key !== was && here && snd.on) { const u = klankUrl(m.q); if (u) muz.play(u, m.q, m.o && s.open ? 0.9 : 0); }
+}
+/* The gold bars on tv move with the music. */
+function eqStep() {
+  const el = app.querySelector('.eq'); if (!muz.src || !muz.an) { if (el) for (const b of el.children) b.style.transform = ''; return; }
+  if (el && !calm()) {
+    const d = new Uint8Array(muz.an.frequencyBinCount), n = el.children.length, hz = snd.ctx.sampleRate / 2 / d.length; muz.an.getByteFrequencyData(d);
+    for (let i = 0; i < n; i++) { const a = Math.floor(70 * 110 ** (i / n) / hz), b = Math.max(a + 1, Math.floor(70 * 110 ** ((i + 1) / n) / hz)); let v = 0; for (let k = a; k < b; k++) v = Math.max(v, d[k]); el.children[i].style.transform = `scaleY(${(0.06 + 0.94 * (v / 255) ** 1.6).toFixed(3)})`; }
+  }
+  requestAnimationFrame(eqStep);
+}
 let fxPrev = null, tickL = null, boardWas = null;
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 function boardMoves() {
@@ -903,7 +962,7 @@ function boardMoves() {
   });
 }
 function fxAfter() {
-  fitTv();
+  fitTv(); muzAfter();
   const s = st(), pub = s.pub || {};
   const jk = Object.keys(S.teams).filter(id => S.teams[id].joker).length;
   const cur = {qid: s.qid || null, open: !!s.open, phase: s.phase, round: s.round || null, rv: s.rv || 0, stage: s.stage?.id || null, rq: s.phase === 'results' ? s.rq ?? null : s.sol ? 'sol-' + s.qid : null, pause: !!s.pause, jk, up: timeUp(s), board: !!s.board, aw: !!s.awards};
@@ -1377,6 +1436,7 @@ function startCheck(ids) {
     ${tvs.length ? row(snds.includes(2) ? true : false, snds.includes(2) ? 'Geluid op tv staat aan' : snds.includes(1) ? 'Geluid op tv wacht op een klik' : 'Geluid op tv staat uit', snds.includes(2) ? '' : snds.includes(1) ? 'Klik één keer op het tv-scherm.' : 'Klik op ‘Geluid uit’ onderaan het tv-scherm.') : ''}
     ${navigator.wakeLock ? '' : row(false, 'Dit scherm kan in slaap vallen', 'Zet de automatische vergrendeling uit voor je begint.')}
     ${rounds().some(x => songsOf(x).length) ? row(null, `Muziek voor ronde ${esc(listNames(rounds().filter(x => songsOf(x).length).map(x => String(x.n))))}`, `Zoek deze nummers vooraf op, op een ander toestel dan de tv: ${esc(listNames(rounds().flatMap(songsOf)))}.`) : ''}
+    ${rounds().some(hasKlank) ? row(null, `Ronde ${esc(listNames(rounds().filter(hasKlank).map(x => String(x.n))))} speelt zelf muziek`, `Zet het volume goed met een proefstukje.<br><span class="row" style="margin-top:8px">${MUSBTN('test', 'Proefstukje spelen')}${MUSBTN('stop', 'Stoppen', ' ghost')}</span>`) : ''}
     ${row(null, 'Reserve op papier', '<a class="lnk" href="vragen.html#afdrukken" target="_blank" rel="noopener">Druk de quiz af</a> of bewaar ze als pdf. Zo kan je verder als het internet uitvalt.')}
     ${row(true, `Speelduur ± ${fmtDur(playMinutes(lvlOf(S.book)))}`, 'Je kan na elke ronde stoppen met ‘Naar de finale’.')}
     </ul>${shortBar()}</div>`;
@@ -1410,6 +1470,7 @@ function juryStep() {
     return `<div class="card">${head}<p class="muted" style="margin-top:8px">${r.joker ? 'De teams kunnen nu hun joker inzetten.' : ''}</p>
       ${r.joker ? `<p style="margin-top:8px"><b>Joker gekozen:</b> ${jk.length ? jk.map(id => esc(tName(id))).join(', ') : '<span class="muted">nog niemand</span>'}</p>` : ''}
       ${songsOf(r).length ? `<div class="joker"><h3>🎵 Leg deze muziek klaar</h3><p style="margin-top:6px">${esc(listNames(songsOf(r)))}</p><p class="note">Bij de juiste vraag zie je hier wat je moet afspelen. Gebruik een ander toestel dan de tv.</p></div>` : ''}
+      ${hasKlank(r) ? `<div class="joker"><h3>🎵 De quiz speelt zelf de muziek</h3><p style="margin-top:6px">Elk fragment start vanzelf met de vraag. Zet het volume nu goed met een proefstukje, dat niet in de ronde zit.</p><div class="row" style="margin-top:10px">${MUSBTN('test', 'Proefstukje spelen')}${MUSBTN('stop', 'Stoppen', ' ghost')}</div></div>` : ''}
       <div class="ctrl"><button class="btn" data-act="open" data-v="${r.questions[0].id}">${r.kind === 'tie' ? 'Vraag openen' : 'Vraag 1 openen'}</button>${boardToggle()}${PAUSE}</div>${r.kind === 'tie' ? '' : shortBar()}</div>`;
   }
   if (s.phase === 'activity') {
@@ -1430,7 +1491,7 @@ function juryStep() {
     const i = r.questions.indexOf(q), last = i === r.questions.length - 1;
     return `<div class="card"><div class="qhead"><span class="eyebrow">${r.kind === 'tie' ? 'Finale · Schiftingsvraag' : `Ronde ${esc(r.n)} · vraag ${i + 1} van ${r.questions.length}`}</span><span class="row"><span class="pill${s.open ? ' red' : ''}">${s.open ? 'Teams kunnen antwoorden' : s.sol ? 'Oplossing staat op tv' : 'Gesloten'}</span>${s.open ? timerHTML(s.timer) : ''}</span></div>
       <p class="qtext">${q.e ? esc(q.e) + ' <span class="muted" style="font-size:18px">' + esc(q.hint) + '</span>' : esc(q.q)}</p>
-      <p class="answer">Antwoord: ${esc(q.show)}${q.pts > 1 ? ' · 3 punten' : ''}</p>${s.sol ? '' : songBox(q)}
+      <p class="answer">Antwoord: ${esc(q.show)}${q.pts > 1 ? ' · 3 punten' : ''}</p>${s.sol ? '' : songBox(q)}${klankBox(q)}
       <div class="ctrl"><button class="btn" data-act="next">${last ? (r.kind === 'tie' ? 'Afsluiten' : 'Ronde afsluiten') : 'Volgende vraag'}</button>
       ${s.open ? '<button class="btn ghost" data-act="lock">Sluiten</button>' : s.sol ? '' : `${r.kind === 'tie' ? '' : '<button class="btn ghost" data-act="solve">Oplossing nu tonen</button>'}<button class="btn ghost" data-act="reopen">Heropenen</button>`}
       ${i > 0 ? '<button class="btn ghost" data-act="prev">Vorige</button>' : ''}${s.board ? boardToggle() : ''}${PAUSE}</div>
@@ -1516,12 +1577,13 @@ function juryScores() {
 /* --- tv view --- */
 /* Every round has its own layout on tv; the kind of question decides what the answers look like:
    coupe (glasses on a tray), bord (plates), envelop (sealed envelopes), masker (masks), klink (two sides toasting), and for typed answers
-   doek (theatre curtain), toren (champagne tower), fles (popping bottle) or kaart (menu card). */
+   doek (theatre curtain), toren (champagne tower), orkest (record player with moving bars), fles (popping bottle) or kaart (menu card). */
 function formOf(pub) {
   const t = themeOf(pub);
   if (pub.kind === 'tie') return 'fles';
   if (pub.kind === 'tf') return 'klink';
   if (pub.kind === 'mc') return pub.sub === 'fam' ? 'masker' : t === 'tafel' ? 'bord' : t === 'loper' ? 'envelop' : 'coupe';
+  if (t === 'orkest') return 'orkest';
   if (t === 'toren' && pub.total >= 6 && pub.total <= 21) return 'toren';
   return t === 'theater' ? 'doek' : 'kaart';
 }
@@ -1552,7 +1614,7 @@ function tvView() {
     else if (s.alle) { cls = 'v-alle f-masker'; inner = tvAll(s.alle); }
     else { cls = 'v-res'; inner = tvSolutions(rev, pub); }
   }
-  return `<div class="tv ${cls}${ids.length > 7 ? ' crowd' : ids.length < 5 ? ' cosy' : ''}">${inner}</div>${ctrl}`;
+  return `<div class="tv ${cls}${ids.length > 7 ? ' crowd' : ids.length < 5 ? ' cosy' : ''}${muz.id ? ' speelt' : ''}">${inner}</div>${ctrl}`;
 }
 /* The text grows as large as its place on the screen allows. Boxes of one group (data-box) share one size,
    so all answers stay equally large. If a screen is still too full, everything becomes a bit smaller (--k). */
@@ -1655,6 +1717,7 @@ function tvQuestion(s, pub, ids) {
     doek: () => `<i class="gordijn l"></i><i class="gordijn r"></i>${clock}${pic}<div class="qz">${rn}${sheet}${worth}${ask}</div>`,
     toren: () => `${qz}<div class="onder">${pic}${clock}</div>${ART.tower(pub.total, pub.num, k => pts ? pts[k - 1] > 1 : k % 3 === 0)}`,
     fles: () => `<div class="hoek">${ART.bottle()}</div><div class="plaat">${rn}${sheet}<div class="onder">${pic}<p class="ask">Wie het dichtst zit, wint</p>${clock}</div></div>`,
+    orkest: () => `<div class="kast"><div class="bin">${pic}<div class="mid">${qq?.klank?.stijl ? qz.replace('<div class="sheet', `<p class="stijl">${esc(qq.klank.stijl)}</p><div class="sheet`) : qz}${ask}</div>${clock}<div class="eq" aria-hidden="true">${'<i></i>'.repeat(56)}</div></div></div>`,
     kaart: () => `${clock}<div class="plaat">${rn}<div class="twee">${sheet}${pic}</div>${worth}${ask}</div>`,
   }[form]();
   return body + fx + barHTML(ids.map(id => tagHTML(id, isPaper(id) ? 'paper' : has(id) ? 'done' : '')).join(''));
@@ -1675,7 +1738,7 @@ function tvOne(rev, i, pub, ids) {
     return head + `<div class="rcols${most > 5 && !many ? ' vol' : ''}" data-k="rc-${esc(it.id)}" style="--n:${colsOf(opts.length)};--r:${many ? 2 : 1}${most > 5 && !many && form !== 'klink' ? `;grid-template-columns:${cnt.map((c, i) => `minmax(0,${i === cnt.indexOf(most) ? 1.85 : 1}fr)`).join(' ')}` : ''}">${opts.map(o => `<div class="rcol ${o.ok ? 'yes' : 'no'}${o.v === false ? ' nee' : ''}">${fitBox('t', 'rstack', ids.filter(id => sameV(bq[id]?.v, o.v)).map(id => tagHTML(id, 'done drop', o.ok ? `<b class="late1">+${it.pts || 1}</b>` : '', drop())).join(''))}${optHTML(form, o, '', many)}${o.ok ? ART.stars() : ''}</div>`).join('')}</div><p class="voet">${foot}</p>`;
   }
   const rows = ids.map(id => ({id, e: bq[id], ok: effOk(bq[id])})).sort((a, b) => (b.ok === true) - (a.ok === true) || !!b.e - !!a.e);
-  return head + `<div class="solve" data-k="sv-${esc(it.id)}">${tvPic(q)}<div class="tvopt sol">${fitBox('o', 'lb', `<span>${esc(it.show)}</span>`)}</div></div>${answersHTML(rows.map(x => tagHTML(x.id, `drop ${x.ok === true ? 'done good' : x.e ? 'wrong' : 'niets'}`, `<em>${x.e ? esc(fmtV('open', null, x.e.v) || (x.ok ? 'juist' : 'op papier')) : 'geen antwoord'}</em>`, drop())))}`;
+  return head + `<div class="solve" data-k="sv-${esc(it.id)}">${q.klank ? askPic(q) : tvPic(q)}<div class="tvopt sol">${fitBox('o', 'lb', `<span>${esc(it.show)}</span>`)}</div></div>${answersHTML(rows.map(x => tagHTML(x.id, `drop ${x.ok === true ? 'done good' : x.e ? 'wrong' : 'niets'}`, `<em>${x.e ? esc(fmtV('open', null, x.e.v) || (x.ok ? 'juist' : 'op papier')) : 'geen antwoord'}</em>`, drop())))}`;
 }
 const answersHTML = tags => fitBox('t', 'answers', `<div class="alijst" style="--n:${tags.length > 6 ? 3 : tags.length > 2 ? 2 : 1}">${tags.join('')}</div>`);
 function tvTie(rev, ids) {
@@ -1725,7 +1788,7 @@ function doubleTap(e, a) {
 }
 /* What the jury can still do while the last answers come in. All other jury buttons are greyed out then. */
 const WHILE_BUSY = new Set(['board', 'jk', 'act', 'pans', 'mark', 'late']);
-const SCREEN_ONLY = new Set(['mode', 'tab', 'tpref', 'showall', 'snd', 'modal-no', 'photo', 'photo-save']);
+const SCREEN_ONLY = new Set(['mode', 'tab', 'tpref', 'showall', 'snd', 'mushier', 'modal-no', 'photo', 'photo-save']);
 const juryReady = () => !!(owner && S.quiz && S.loaded.book && S.loaded.state);
 const canPress = a => SCREEN_ONLY.has(a) || (juryReady() && (!busy || WHILE_BUSY.has(a)));
 const greyOut = html => busy || !juryReady() ? html.replace(/(<button[^>]*? )data-act="([\w-]+)"/g, (m, x, a) => canPress(a) ? m : `${x}disabled data-act="${a}"`) : html;
@@ -1748,6 +1811,8 @@ app.addEventListener('click', e => {
     case 'joker': setJoker(v || null); break;
     case 'showall': showAllRev = !showAllRev; sched(); break;
     case 'snd': snd.toggle(); sched(); break;
+    case 'mus': { const s = st(); putState(Object.assign({}, s, {phase: s.phase || 'lobby', mus: v === 'stop' ? (s.mus ? Object.assign({}, s.mus, {aan: 0}) : null) : {n: Date.now(), q: v === 'test' ? 'test' : s.qid, aan: 1, o: v !== 'test' && s.open ? 1 : 0}})); break; }
+    case 'mushier': if (muz.hier) { muz.stop(); sched(); } else { const u = klankUrl(st().qid); if (u) muz.play(u, st().qid, 0, true); } break;
     case 'famedit': famOpen = true; sched(); break;
     case 'react': sendReact(v); break;
     case 'photo': makePhoto(); break;

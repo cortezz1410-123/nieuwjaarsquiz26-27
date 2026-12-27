@@ -47,6 +47,26 @@ describe('nieuwe onderdelen', {concurrency: 5}, () => {
     assert.match(await p.getAttribute('a[href*="youtube"]', 'href'), /search_query=Geheim%20lied$/);
   });
 
+  test('de quiz speelt zelf muziek: op de tv, of op dit toestel als er geen tv is', async w => {
+    const Q = {v: 1, rounds: [{id: 'k1', n: 1, title: 'Klank', kind: 'open', theme: 'orkest', format: 'F', desc: 'D', questions: [1, 2].map(i => ({id: 'k1q' + i, q: `Wat hoor je ${i}?`, show: 'Kat', acc: ['kat'], klank: {bestand: `audio/mzq${i}.mp3`, nummer: 'Geheim lied', stijl: 'Reggae', zonder: 'Wat miauwt?'}}))}]};
+    const c = await w.device(() => { window.klank = []; const P = AudioBufferSourceNode.prototype; for (const k of ['start', 'stop']) { const f = P[k]; P[k] = function (...a) { window.klank.push(k); return f.apply(this, a); }; } });
+    let blob = 'window.KQ_KEY={}'; await c.route(/js\/vragen\.js/, r => r.fulfill({contentType: 'text/javascript', body: blob}));
+    const v = await w.open(c, 'vragen.html'); blob = await v.evaluate(async q => kqBeheer.fileText(await kqBeheer.lock(q, 'Test 1234')), Q);
+    assert.match((await v.evaluate(q => { q.rounds[0].questions[0].klank.bestand = 'https://x.be/a.mp3'; return kqBeheer.check(q); }, Q)).join(), /'klank' heeft/); await v.close();
+    const p = await w.open(c, '#jury'); await p.fill('#kqpin', 'test1234'); await p.click('#kqpinf button'); await p.waitForSelector('text=Ronde 1 speelt zelf muziek');
+    const hoor = (x, k) => x.waitForFunction(n => window.klank.join().endsWith(n), k), stil = async x => { await sleep(400); return x.evaluate(() => window.klank.length); };
+    await act(p, 'mus', 'test'); await hoor(p, 'start'); await act(p, 'mus', 'stop'); await hoor(p, 'start,stop');
+    await act(p, 'tab', 'teams'); const code = (await p.textContent('.kq-code')).replace(/\s/g, ''); await act(p, 'tab', 'nu');
+    const a = await w.team(code, 'A'), tv = await w.open(c, '#tv'); await tv.waitForSelector('.v-lobby .tchip'); await tv.click('.title'); await p.waitForSelector('text=Tv-scherm staat open');
+    const voor = await stil(p); await start(p, 'k1'); await hoor(tv, 'start'); await tv.waitForSelector('.tv.f-orkest.speelt .eq'); await a.p.waitForSelector('text=Luister goed');
+    assert.equal(await stil(p), voor, 'met een tv speelt de jury niet mee'); await p.waitForSelector('text=De tv speelt: Geheim lied');
+    assert.doesNotMatch(await tv.content() + await a.p.content(), /Geheim|mzq1/);
+    await act(p, 'pause'); await hoor(tv, 'start,stop'); await act(p, 'resume'); await tv.waitForSelector('.v-q:not(.speelt)');
+    await act(p, 'mus', 'speel'); await hoor(tv, 'stop,start'); await act(p, 'lock'); await hoor(tv, 'start,stop'); await p.waitForSelector('[data-act=solve]');
+    await act(p, 'mus', 'speel'); await hoor(tv, 'stop,start'); await act(p, 'solve'); await tv.waitForSelector('.tv.v-one.speelt .lp'); await act(p, 'next'); await hoor(tv, 'start,stop,start'); await tv.waitForSelector('text=Wat hoor je 2?');
+    const n = await stil(tv), tv2 = await w.open(c, '#tv'); await tv2.waitForSelector('.v-q'); assert.equal(await stil(tv2), 0, 'na herladen begint het niet halverwege'); assert.equal(await stil(tv), n);
+  });
+
   test('na de familieronde komt wie wat schreef, vraag per vraag', async w => {
     const h = await w.jury(), p = h.p, a = await w.team(h.code, 'Ada'), b = await w.team(h.code, 'Bo'), tv = await w.open(h.c, '?oefen#tv');
     for (const [t, x, y] of [[a, 'sokken', 'kaas'], [b, 'een zeef', '']]) { await t.p.fill('#fam-f1', x); if (y) await t.p.fill('#fam-f2', y); await t.p.click('[data-form=fam] button'); }

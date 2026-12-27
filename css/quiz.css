@@ -15,6 +15,7 @@
 [data-theme=toren]{--bg:#17130F}
 [data-theme=masker]{--bg:#4A2352;--soft:#EBD9F2;--deep:#2C1233}
 [data-theme=loper]{--bg:#5A0F20;--soft:#F9DDD3;--deep:#37070F}
+[data-theme=orkest]{--bg:#0F3B2D;--soft:#D3E7DA;--deep:#08251C}
 [data-theme=finale]{--bg:#17130F}
 /* cream paper: cards, question boards, menus */
 .card,.rlist>.rcard,.plaat,.kq-tvjoin{--ink:#17130F;--soft:#5E4A2A;--gold:#7E5513;--ok:#08693F;--bad:#B3261E;--doubt:#7E4B00;--line:#D9C391;--well:#F6E8C6;--lijn:#17130F;--wijn:#D9902F;--alarm:#B3261E;background-color:#FFF8E7;color:var(--ink)}
@@ -450,6 +451,20 @@ table.sc td.tot{font-size:20px;font-weight:700;color:var(--gold)}
 .tvpic.lp{aspect-ratio:1;background:none;padding:0}
 .lpp{display:block;width:100%;height:100%;overflow:visible}
 .draait{animation:draai 4s linear infinite}
+/* orkest: a record player in a frame of glitter; the bars below move with the music */
+.f-orkest.v-q{grid-template:minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"m" "b"}
+.kast{grid-area:m;min-height:0;border-radius:calc(2.4*var(--u));padding:calc(.85*var(--u));background:url(../gala/goud.webp) 0 0/calc(26*var(--u))}
+.bin{height:100%;border-radius:calc(1.7*var(--u));background:#08251C;display:grid;grid-template:minmax(0,1fr) calc(5.6*var(--u))/calc(25*var(--u)) minmax(0,1fr) calc(11*var(--u));grid-template-areas:"p q t" "e e e";gap:calc(1.6*var(--u)) calc(3.6*var(--u));padding:calc(2.4*var(--u)) calc(3*var(--u)) calc(1.5*var(--u))}
+.bin .tvpic.lp{align-self:center;width:100%;height:auto;max-height:100%}
+.bin .mid{grid-area:q;display:flex;flex-direction:column;min-height:0;padding-top:calc(.4*var(--u))}
+.bin .ask{margin-top:calc(.8*var(--u))}
+.bin .qz{flex:1}
+.bin .stijl{font-family:var(--show);font-size:calc(4.7*var(--u));line-height:1.02;color:var(--gold);margin-bottom:calc(1.2*var(--u));text-wrap:balance}
+.bin .tijd{justify-content:center}
+.eq{grid-area:e;display:flex;align-items:flex-end;gap:calc(.42*var(--u))}
+.eq i{flex:1;height:100%;background:linear-gradient(#F6DDA4,#B9832F);transform:scaleY(.06);transform-origin:50% 100%}
+.bin .draait{animation-play-state:paused}
+.speelt .bin .draait{animation-play-state:running}
 @keyframes draai{to{transform:rotate(360deg)}}
 
 /* toren: champagne tower */
